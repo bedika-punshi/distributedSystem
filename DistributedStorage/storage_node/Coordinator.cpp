@@ -1,5 +1,5 @@
 #include "Coordinator.h"
-
+#include <ctime>
 #include <iostream>
 
 using namespace std;
@@ -94,4 +94,69 @@ void Coordinator::simulateFailure(string node)
 bool Coordinator::isAlive(string node)
 {
     return heartbeatManager.isNodeAlive(node);
+}
+void Coordinator::addFileMetadata(
+    string filename,
+    long size,
+    string checksum,
+    vector<string> replicas)
+{
+    FileMetadata metadata;
+
+    metadata.filename = filename;
+
+    metadata.size = size;
+
+    metadata.checksum = checksum;
+
+    metadata.replicas = replicas;
+
+    metadata.timestamp =
+        to_string(time(nullptr));
+
+    metadataManager.addMetadata(
+        metadata);
+}
+void Coordinator::showMetadata(
+    string filename)
+{
+    if(!metadataManager.exists(
+        filename))
+    {
+        cout << "Metadata not found\n";
+
+        return;
+    }
+
+    FileMetadata metadata =
+        metadataManager.getMetadata(
+            filename);
+
+    cout << "\n----- METADATA -----\n";
+
+    cout << "Filename: "
+         << metadata.filename
+         << endl;
+
+    cout << "Size: "
+         << metadata.size
+         << endl;
+
+    cout << "Checksum: "
+         << metadata.checksum
+         << endl;
+
+    cout << "Timestamp: "
+         << metadata.timestamp
+         << endl;
+
+    cout << "Replicas: ";
+
+    for(auto node :
+        metadata.replicas)
+    {
+        cout << node << " ";
+    }
+
+    cout << endl;
 }

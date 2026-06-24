@@ -5,6 +5,10 @@
 
 #include "../grpc/storage.grpc.pb.h"
 
+#include "../Coordinator.h"
+#include "../LRUCache.h"
+#include "../ChecksumManager.h"
+
 using grpc::ServerContext;
 using grpc::Status;
 
@@ -19,6 +23,8 @@ class StorageServiceImpl final :
 {
 public:
 
+    StorageServiceImpl();
+
     Status UploadFile(ServerContext* context,
                       const FileRequest* request,
                       StatusResponse* response) override;
@@ -30,6 +36,11 @@ public:
     Status DeleteFile(ServerContext* context,
                       const FileName* request,
                       StatusResponse* response) override;
+
+private:
+    Coordinator coordinator;
+    LRUCache cache{5};
+    ChecksumManager checksumManager;
 };
 
 #endif

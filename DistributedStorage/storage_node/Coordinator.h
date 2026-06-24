@@ -4,7 +4,7 @@
 #include "StorageNode.h"
 #include "HashRing.h"
 #include "HeartbeatManager.h"
-
+#include "MetadataManager.h"
 #include <unordered_map>
 #include <vector>
 
@@ -17,7 +17,7 @@ private:
     HashRing hashRing;
 
     HeartbeatManager heartbeatManager;
-
+    MetadataManager metadataManager;
     unordered_map<string,
                   StorageNode*> nodes;
 
@@ -32,6 +32,14 @@ public:
     void simulateFailure(string node);
 
     bool isAlive(string node);
+    void addFileMetadata(
+    string filename,
+    long size,
+    string checksum,
+    vector<string> replicas);
+
+void showMetadata(
+    string filename);
 };
 
 #endif

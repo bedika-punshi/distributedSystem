@@ -21,6 +21,7 @@ server:
 	HeartbeatManager.cpp \
 	LRUCache.cpp \
 	ChecksumManager.cpp \
+	MetadataManager.cpp \
 	$(LIBS) \
 	-o grpc_server
 
@@ -30,6 +31,7 @@ client:
 	grpc_client/StorageClient.cpp \
 	grpc/storage.pb.cc \
 	grpc/storage.grpc.pb.cc \
+	MetadataManager.cpp \
 	$(LIBS) \
 	-o grpc_client_app
 
