@@ -1,8 +1,11 @@
 server
+grpc_server
+grpc_client_app
 
-Node1/*.txt
-Node2/*.txt
-Node3/*.txt
+Node1/
+Node2/
+Node3/
+
+.vscode/
 
 *.o
-

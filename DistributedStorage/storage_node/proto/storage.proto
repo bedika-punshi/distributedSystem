@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package storage;
+
+service StorageService
+{
+    rpc UploadFile(FileRequest)
+        returns (StatusResponse);
+
+    rpc DownloadFile(FileName)
+        returns (FileResponse);
+
+    rpc DeleteFile(FileName)
+        returns (StatusResponse);
+}
+
+message FileRequest
+{
+    string filename = 1;
+
+    string content = 2;
+}
+
+message FileName
+{
+    string filename = 1;
+}
+
+message FileResponse
+{
+    string content = 1;
+}
+
+message StatusResponse
+{
+    bool success = 1;
+
+    string message = 2;
+}
