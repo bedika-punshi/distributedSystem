@@ -1,6 +1,6 @@
 #include "Server.h"
 #include "StorageNode.h"
-
+#include <vector>
 #include <iostream>
 #include <sstream>
 #include <thread>
@@ -8,6 +8,7 @@
 #include "Coordinator.h"
 #include <unistd.h>
 #include <arpa/inet.h>
+
 
 using namespace std;
 
@@ -105,10 +106,17 @@ void Server::handleClient(int clientSocket)
 
         getline(ss, content);
 
-        Coordinator coordinator;
+        
 
         StorageNode* node =
             coordinator.getNode(filename);
+
+        if(node == nullptr)
+        {
+            cout << "No live nodes available\n";
+            close(clientSocket);
+            return;
+        }
 
         if(operation == "PUT")
         {
@@ -116,13 +124,47 @@ void Server::handleClient(int clientSocket)
             {
                 content.erase(0,1);
             }
+            vector<StorageNode*> replicas =
+        coordinator.getReplicaNodes(filename);
 
-            node->uploadFile(filename, content);
+        for(auto replica : replicas)
+            {
+                replica->uploadFile(filename,
+                                    content);
+            }
+        checksumManager.storeChecksum(filename,
+                              content);
         }
         else if(operation == "GET")
         {
-            node->downloadFile(filename);
+            string value;
+
+            if(cache.get(filename,value))
+            {
+             cout << "Cache Hit\n";
+
+             cout << value << endl;
+            }
+            else
+            {
+                cout << "Cache Miss\n";
+                value = node->readFile(filename);
+
+                if(checksumManager.verifyChecksum(filename,
+                                  value))
+                {
+                    cout << "Checksum Verified\n";
+                }
+                else
+                {
+                    cout << "File Corrupted\n";
+                }
+                cache.put(filename,value);
+                cout << value << endl;
+                
+            }
         }
+        
         else if(operation == "DELETE")
         {
             node->deleteFile(filename);

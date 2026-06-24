@@ -1,0 +1,8 @@
+server
+
+Node1/*.txt
+Node2/*.txt
+Node3/*.txt
+
+*.o
+

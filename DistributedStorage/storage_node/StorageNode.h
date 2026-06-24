@@ -26,6 +26,7 @@ public:
     void deleteFile(string filename);
 
     void listFiles();
+    string readFile(string filename);
 };
 
 #endif

@@ -86,3 +86,24 @@ void StorageNode::listFiles()
              << endl;
     }
 }
+string StorageNode::readFile(string filename)
+{
+    lock_guard<mutex> lock(fileMutex);
+
+    string fullPath =
+        nodePath + "/" + filename;
+
+    ifstream file(fullPath);
+
+    string content;
+    string line;
+
+    while(getline(file,line))
+    {
+        content += line;
+    }
+
+    file.close();
+
+    return content;
+}
