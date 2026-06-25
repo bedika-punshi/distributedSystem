@@ -17,6 +17,8 @@ using storage::FileResponse;
 using storage::StatusResponse;
 using storage::MetadataResponse;
 using storage::NodeName;
+using storage::Empty;
+using storage::StatsResponse;
 
 class StorageClient
 {
@@ -44,6 +46,8 @@ public:
 
     void recoverNode(
         std::string nodeName);
+
+    void getStats();
 };
 
 #endif

@@ -18,6 +18,9 @@ service StorageService
 
     rpc RecoverNode(NodeName)
         returns (StatusResponse);
+
+    rpc GetStats(Empty)
+        returns (StatsResponse);
 }
 
 message FileRequest
@@ -68,4 +71,35 @@ message StatusResponse
     bool success = 1;
 
     string message = 2;
+}
+
+message Empty
+{
+}
+
+message StatsResponse
+{
+    bool success = 1;
+
+    string message = 2;
+
+    int64 uploads = 3;
+
+    int64 downloads = 4;
+
+    int64 deletes = 5;
+
+    int64 cache_hits = 6;
+
+    int64 cache_misses = 7;
+
+    int64 node_failures = 8;
+
+    int64 node_recoveries = 9;
+
+    int64 files_stored = 10;
+
+    int64 chunks_stored = 11;
+
+    int64 total_bytes_stored = 12;
 }

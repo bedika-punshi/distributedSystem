@@ -159,3 +159,48 @@ void StorageClient::recoverNode(
              << endl;
     }
 }
+
+void StorageClient::getStats()
+{
+    Empty request;
+    StatsResponse response;
+    ClientContext context;
+
+    Status status =
+        stub_->GetStats(
+            &context,
+            request,
+            &response);
+
+    if(status.ok())
+    {
+        if(response.success())
+        {
+            cout << "----- CLUSTER STATS -----" << endl;
+            cout << "Uploads: " << response.uploads() << endl;
+            cout << "Downloads: " << response.downloads() << endl;
+            cout << "Deletes: " << response.deletes() << endl;
+            cout << endl;
+            cout << "Cache Hits: " << response.cache_hits() << endl;
+            cout << "Cache Misses: " << response.cache_misses() << endl;
+            cout << endl;
+            cout << "Node Failures: " << response.node_failures() << endl;
+            cout << "Node Recoveries: " << response.node_recoveries() << endl;
+            cout << endl;
+            cout << "Files Stored: " << response.files_stored() << endl;
+            cout << "Chunks Stored: " << response.chunks_stored() << endl;
+            cout << endl;
+            cout << "Total Storage Used: " << response.total_bytes_stored() << " bytes" << endl;
+        }
+        else
+        {
+            cout << response.message() << endl;
+        }
+    }
+    else
+    {
+        cout << "Stats request failed: "
+             << status.error_message()
+             << endl;
+    }
+}

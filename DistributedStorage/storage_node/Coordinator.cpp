@@ -1,4 +1,5 @@
 #include "Coordinator.h"
+#include "StatsManager.h"
 #include <ctime>
 #include <iostream>
 
@@ -102,6 +103,7 @@ vector<string> Coordinator::getReplicaNodeNames(string filename)
 }
 void Coordinator::simulateFailure(string node)
 {
+    getStatsManager().incrementNodeFailures();
     heartbeatManager.markNodeDown(node);
 }
 

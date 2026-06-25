@@ -22,6 +22,7 @@ server:
 	LRUCache.cpp \
 	ChecksumManager.cpp \
 	MetadataManager.cpp \
+	StatsManager.cpp \
 	$(LIBS) \
 	-o grpc_server
 

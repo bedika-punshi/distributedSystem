@@ -19,6 +19,8 @@ using storage::FileResponse;
 using storage::StatusResponse;
 using storage::MetadataResponse;
 using storage::NodeName;
+using storage::Empty;
+using storage::StatsResponse;
 
 class StorageServiceImpl final :
     public StorageService::Service
@@ -46,6 +48,10 @@ public:
     Status RecoverNode(ServerContext* context,
                        const NodeName* request,
                        StatusResponse* response) override;
+
+    Status GetStats(ServerContext* context,
+                    const Empty* request,
+                    StatsResponse* response) override;
 
 private:
     Coordinator coordinator;

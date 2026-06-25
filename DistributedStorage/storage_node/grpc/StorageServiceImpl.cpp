@@ -1,4 +1,5 @@
 #include "../grpc/StorageServiceImpl.h"
+#include "../StatsManager.h"
 
 #include <iostream>
 #include <unordered_set>
@@ -91,6 +92,11 @@ Status StorageServiceImpl::UploadFile(
         chunkIds,
         chunkCount);
 
+    getStatsManager().incrementUploads();
+    getStatsManager().incrementFilesStored();
+    getStatsManager().incrementChunksStored(chunkCount);
+    getStatsManager().addBytesStored(totalSize);
+
     response->set_success(true);
     response->set_message("Upload successful");
 
@@ -104,17 +110,21 @@ Status StorageServiceImpl::DownloadFile(
 {
     string filename = request->filename();
 
+    getStatsManager().incrementDownloads();
+
     string value;
 
     if(cache.get(filename, value))
     {
         cout << "Cache Hit" << endl;
+        getStatsManager().incrementCacheHit();
 
         response->set_content(value);
         return Status::OK;
     }
 
     cout << "Cache Miss" << endl;
+    getStatsManager().incrementCacheMiss();
 
     FileMetadata metadata;
     if(!coordinator.getFileMetadata(filename,
@@ -204,6 +214,11 @@ Status StorageServiceImpl::DeleteFile(
         }
 
         coordinator.removeFileMetadata(filename);
+        getStatsManager().incrementDeletes();
+        getStatsManager().decrementFilesStored(1);
+        getStatsManager().decrementChunksStored(metadata.chunkCount);
+        getStatsManager().subtractBytesStored(metadata.size);
+
         response->set_success(true);
         response->set_message("Delete successful");
         return Status::OK;
@@ -214,6 +229,7 @@ Status StorageServiceImpl::DeleteFile(
     if(node != nullptr)
     {
         node->deleteFile(filename);
+        getStatsManager().incrementDeletes();
         response->set_success(true);
         response->set_message("Delete successful");
     }
@@ -265,6 +281,29 @@ Status StorageServiceImpl::GetMetadata(
     return Status::OK;
 }
 
+Status StorageServiceImpl::GetStats(
+    ServerContext* context,
+    const Empty* request,
+    StatsResponse* response)
+{
+    StatsManager& stats = getStatsManager();
+
+    response->set_success(true);
+    response->set_message("Statistics retrieved successfully");
+    response->set_uploads(stats.getTotalUploads());
+    response->set_downloads(stats.getTotalDownloads());
+    response->set_deletes(stats.getTotalDeletes());
+    response->set_cache_hits(stats.getCacheHits());
+    response->set_cache_misses(stats.getCacheMisses());
+    response->set_node_failures(stats.getNodeFailures());
+    response->set_node_recoveries(stats.getNodeRecoveries());
+    response->set_files_stored(stats.getFilesStored());
+    response->set_chunks_stored(stats.getChunksStored());
+    response->set_total_bytes_stored(stats.getTotalBytesStored());
+
+    return Status::OK;
+}
+
 Status StorageServiceImpl::RecoverNode(
     ServerContext* context,
     const NodeName* request,
@@ -275,6 +314,7 @@ Status StorageServiceImpl::RecoverNode(
     try
     {
         coordinator.recoverNode(nodeName);
+        getStatsManager().incrementNodeRecoveries();
 
         response->set_success(true);
         response->set_message("Recovery completed successfully for " + nodeName);
