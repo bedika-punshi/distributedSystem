@@ -121,3 +121,36 @@ Status StorageServiceImpl::DeleteFile(
 
     return Status::OK;
 }
+
+Status StorageServiceImpl::GetMetadata(
+    ServerContext* context,
+    const FileName* request,
+    MetadataResponse* response)
+{
+    string filename = request->filename();
+
+    FileMetadata metadata;
+
+    if(!coordinator.getFileMetadata(
+            filename,
+            metadata))
+    {
+        response->set_success(false);
+        response->set_message("Metadata not found");
+        return Status::OK;
+    }
+
+    response->set_success(true);
+    response->set_message("Metadata found");
+    response->set_filename(metadata.filename);
+    response->set_size(metadata.size);
+    response->set_checksum(metadata.checksum);
+    response->set_timestamp(metadata.timestamp);
+
+    for(const string& node : metadata.replicas)
+    {
+        response->add_replicas(node);
+    }
+
+    return Status::OK;
+}

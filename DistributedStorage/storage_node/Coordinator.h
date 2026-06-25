@@ -38,7 +38,11 @@ public:
     string checksum,
     vector<string> replicas);
 
-void showMetadata(
+    bool getFileMetadata(
+    string filename,
+    FileMetadata& metadata);
+
+    void showMetadata(
     string filename);
 };
 

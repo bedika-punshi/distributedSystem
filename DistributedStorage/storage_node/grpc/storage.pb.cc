@@ -31,6 +31,8 @@ PROTOBUF_CONSTINIT ::google::protobuf::internal::ReflectionData
     file_reflection_data[] = {
         // ::storage::FileRequest
         {&::_pbi::kDescriptorMethods, &::descriptor_table_storage_2eproto, /* tracker*/ nullptr,},
+        // ::storage::MetadataResponse
+        {&::_pbi::kDescriptorMethods, &::descriptor_table_storage_2eproto, /* tracker*/ nullptr,},
         // ::storage::FileName
         {&::_pbi::kDescriptorMethods, &::descriptor_table_storage_2eproto, /* tracker*/ nullptr,},
         // ::storage::FileResponse
@@ -143,7 +145,7 @@ constexpr auto StatusResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[3],
+      &file_reflection_data[4],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_storage_2eproto,
@@ -190,6 +192,209 @@ const ::_pbi::ClassData* StatusResponse_get_class_data() {
   return StatusResponse_globals_.GetClassData();
 #else
   return StatusResponse_class_data_.base();
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+}
+}  // namespace
+#endif  // PROTOBUF_CUSTOM_VTABLE
+class MetadataResponse::_Internal {
+ public:
+  using HasBits = decltype(::std::declval<MetadataResponse>()._impl_._has_bits_);
+  static constexpr ::int32_t kHasBitsOffset =
+      8 * PROTOBUF_FIELD_OFFSET(MetadataResponse, _impl_._has_bits_);
+};
+
+constexpr MetadataResponse::ParseTableT_ MetadataResponse::InternalGenerateParseTable_(const ::_pbi::ClassData* class_data) {
+  return ParseTableT_{
+    {
+      PROTOBUF_FIELD_OFFSET(MetadataResponse, _impl_._has_bits_),
+      0, // no _extensions_
+      7, 56,  // max_field_number, fast_idx_mask
+      offsetof(ParseTableT_, field_lookup_table),
+      4294967168,  // skipmap
+      offsetof(ParseTableT_, field_entries),
+      7,  // num_field_entries
+      0,  // num_aux_entries
+      offsetof(ParseTableT_, field_names),  // no aux_entries
+      class_data,
+      nullptr,  // post_loop_handler
+      ::_pbi::TcParser::GenericFallback,  // fallback
+      #ifdef PROTOBUF_PREFETCH_PARSE_TABLE
+      ::_pbi::TcParser::GetTable<::storage::MetadataResponse>(),  // to_prefetch
+      #endif  // PROTOBUF_PREFETCH_PARSE_TABLE
+    }, {{
+      {::_pbi::TcParser::MiniParse, {}},
+      // bool success = 1;
+      {::_pbi::TcParser::SingularVarintNoZag1<bool, offsetof(MetadataResponse, _impl_.success_), 6>(),
+       {8, 6, 0,
+        PROTOBUF_FIELD_OFFSET(MetadataResponse, _impl_.success_)}},
+      // string message = 2;
+      {::_pbi::TcParser::FastUS1,
+       {18, 1, 0,
+        PROTOBUF_FIELD_OFFSET(MetadataResponse, _impl_.message_)}},
+      // string filename = 3;
+      {::_pbi::TcParser::FastUS1,
+       {26, 2, 0,
+        PROTOBUF_FIELD_OFFSET(MetadataResponse, _impl_.filename_)}},
+      // int64 size = 4;
+      {::_pbi::TcParser::SingularVarintNoZag1<::uint64_t, offsetof(MetadataResponse, _impl_.size_), 5>(),
+       {32, 5, 0,
+        PROTOBUF_FIELD_OFFSET(MetadataResponse, _impl_.size_)}},
+      // string checksum = 5;
+      {::_pbi::TcParser::FastUS1,
+       {42, 3, 0,
+        PROTOBUF_FIELD_OFFSET(MetadataResponse, _impl_.checksum_)}},
+      // string timestamp = 6;
+      {::_pbi::TcParser::FastUS1,
+       {50, 4, 0,
+        PROTOBUF_FIELD_OFFSET(MetadataResponse, _impl_.timestamp_)}},
+      // repeated string replicas = 7;
+      {::_pbi::TcParser::FastUR1,
+       {58, 0, 0,
+        PROTOBUF_FIELD_OFFSET(MetadataResponse, _impl_.replicas_)}},
+    }}, {{
+      65535, 65535
+    }}, {{
+      // bool success = 1;
+      {PROTOBUF_FIELD_OFFSET(MetadataResponse, _impl_.success_), _Internal::kHasBitsOffset + 6, 0, (0 | ::_fl::kFcOptional | ::_fl::kBool)},
+      // string message = 2;
+      {PROTOBUF_FIELD_OFFSET(MetadataResponse, _impl_.message_), _Internal::kHasBitsOffset + 1, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // string filename = 3;
+      {PROTOBUF_FIELD_OFFSET(MetadataResponse, _impl_.filename_), _Internal::kHasBitsOffset + 2, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // int64 size = 4;
+      {PROTOBUF_FIELD_OFFSET(MetadataResponse, _impl_.size_), _Internal::kHasBitsOffset + 5, 0, (0 | ::_fl::kFcOptional | ::_fl::kInt64)},
+      // string checksum = 5;
+      {PROTOBUF_FIELD_OFFSET(MetadataResponse, _impl_.checksum_), _Internal::kHasBitsOffset + 3, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // string timestamp = 6;
+      {PROTOBUF_FIELD_OFFSET(MetadataResponse, _impl_.timestamp_), _Internal::kHasBitsOffset + 4, 0, (0 | ::_fl::kFcOptional | ::_fl::kUtf8String | ::_fl::kRepAString)},
+      // repeated string replicas = 7;
+      {PROTOBUF_FIELD_OFFSET(MetadataResponse, _impl_.replicas_), _Internal::kHasBitsOffset + 0, 0, (0 | ::_fl::kFcRepeated | ::_fl::kUtf8String | ::_fl::kRepSString)},
+    }},
+    // no aux_entries
+    {{
+      "\30\0\7\10\0\10\11\10"
+      "storage.MetadataResponse"
+      "message"
+      "filename"
+      "checksum"
+      "timestamp"
+      "replicas"
+    }},
+  };
+}
+
+
+inline constexpr MetadataResponse::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    ::_pbi::ConstantInitialized) noexcept
+      : _cached_size_{0},
+        replicas_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::storage::MetadataResponse,
+            PROTOBUF_FIELD_OFFSET(::storage::MetadataResponse, _impl_.replicas_)>()
+         }
+        ,
+        message_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        filename_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        checksum_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        timestamp_(
+            &::google::protobuf::internal::fixed_address_empty_string,
+            ::_pbi::ConstantInitialized()),
+        size_{::int64_t{0}},
+        success_{false} {}
+
+template <typename>
+constexpr MetadataResponse::MetadataResponse(::_pbi::ConstantInitialized,
+                       const ::_pbi::ClassData* PROTOBUF_NONNULL class_data)
+    : ::google::protobuf::Message(
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          class_data
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          ),
+      _impl_(internal_visibility(), ::_pbi::ConstantInitialized()) {
+}
+inline void* PROTOBUF_NONNULL MetadataResponse::PlacementNew_(
+    const void* PROTOBUF_NONNULL, void* PROTOBUF_NONNULL mem,
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena) {
+  return ::new (mem) MetadataResponse(arena);
+}
+constexpr auto MetadataResponse::InternalNewImpl_() {
+  return ::google::protobuf::internal::MessageCreator::CopyInit(sizeof(MetadataResponse), alignof(MetadataResponse));
+}
+constexpr auto MetadataResponse::InternalGenerateClassData_(
+    const MessageLite& prototype,
+    const ::google::protobuf::internal::TcParseTableBase* tc_table) {
+  return ::google::protobuf::internal::ClassDataFull{
+      ::google::protobuf::internal::ClassData{
+          &prototype,
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+          &_table_.header,
+#else
+          tc_table,
+#endif
+          nullptr,  // IsInitialized
+          &MetadataResponse::MergeImpl,
+          ::google::protobuf::Message::GetNewImpl<MetadataResponse>(),
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+          &MetadataResponse::SharedDtor,
+          ::google::protobuf::Message::GetClearImpl<MetadataResponse>(), &MetadataResponse::ByteSizeLong,
+              &MetadataResponse::_InternalSerialize,
+#endif  // PROTOBUF_CUSTOM_VTABLE
+          PROTOBUF_FIELD_OFFSET(MetadataResponse, _impl_._cached_size_),
+          false,
+      },
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+      &file_reflection_data[1],
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+      &::_pbi::kDescriptorMethods,
+      &descriptor_table_storage_2eproto,
+      nullptr,  // tracker
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  };
+}
+struct MetadataResponseGlobalsTypeInternal : ::_pbi::MessageGlobalsBase {
+  constexpr MetadataResponseGlobalsTypeInternal()
+      :
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+        _default(::_pbi::ConstantInitialized{},
+                 MetadataResponse_class_data_.base())
+#else   // !PROTOBUF_MESSAGE_GLOBALS
+        MessageGlobalsBase(MetadataResponse::InternalGenerateClassData_(
+            _default, &MetadataResponse_globals_._table.header)),
+        _default(::_pbi::ConstantInitialized{}, GetClassData()),
+        _table(::_pbi::PrivateAccess::GenerateParseTable<MetadataResponse>(
+            GetClassData()))
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+  {
+  }
+  ~MetadataResponseGlobalsTypeInternal() {}
+  union {
+    alignas(::_pbi::kMaxMessageAlignment) MetadataResponse _default;
+  };
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  decltype(::_pbi::PrivateAccess::GenerateParseTable<MetadataResponse>(
+      ::std::declval<const ::_pbi::ClassData*>())) _table;
+#endif
+};
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+static_assert(PROTOBUF_FIELD_OFFSET(MetadataResponseGlobalsTypeInternal, _default) ==
+              ::_pbi::MessageGlobalsBase::OffsetToDefault());
+#endif  // PROTOBUF_MESSAGE_GLOBALS
+
+PROTOBUF_ATTRIBUTE_NO_DESTROY PROTOBUF_CONSTINIT
+    PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 PROTOBUF_MESSAGE_GLOBALS_CONST MetadataResponseGlobalsTypeInternal MetadataResponse_globals_
+        PROTOBUF_MESSAGE_GLOBALS_SECTION(.data.rel.ro);
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+namespace {
+const ::_pbi::ClassData* MetadataResponse_get_class_data() {
+#ifdef PROTOBUF_MESSAGE_GLOBALS
+  return MetadataResponse_globals_.GetClassData();
+#else
+  return MetadataResponse_class_data_.base();
 #endif  // PROTOBUF_MESSAGE_GLOBALS
 }
 }  // namespace
@@ -289,7 +494,7 @@ constexpr auto FileResponse::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[2],
+      &file_reflection_data[3],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_storage_2eproto,
@@ -591,7 +796,7 @@ constexpr auto FileName::InternalGenerateClassData_(
           false,
       },
 #ifdef PROTOBUF_MESSAGE_GLOBALS
-      &file_reflection_data[1],
+      &file_reflection_data[2],
 #else   // !PROTOBUF_MESSAGE_GLOBALS
       &::_pbi::kDescriptorMethods,
       &descriptor_table_storage_2eproto,
@@ -658,6 +863,23 @@ const ::uint32_t
         0,
         1,
         0x081, // bitmap
+        PROTOBUF_FIELD_OFFSET(::storage::MetadataResponse, _impl_._has_bits_),
+        10, // hasbit index offset
+        PROTOBUF_FIELD_OFFSET(::storage::MetadataResponse, _impl_.success_),
+        PROTOBUF_FIELD_OFFSET(::storage::MetadataResponse, _impl_.message_),
+        PROTOBUF_FIELD_OFFSET(::storage::MetadataResponse, _impl_.filename_),
+        PROTOBUF_FIELD_OFFSET(::storage::MetadataResponse, _impl_.size_),
+        PROTOBUF_FIELD_OFFSET(::storage::MetadataResponse, _impl_.checksum_),
+        PROTOBUF_FIELD_OFFSET(::storage::MetadataResponse, _impl_.timestamp_),
+        PROTOBUF_FIELD_OFFSET(::storage::MetadataResponse, _impl_.replicas_),
+        6,
+        1,
+        2,
+        5,
+        3,
+        4,
+        0,
+        0x081, // bitmap
         PROTOBUF_FIELD_OFFSET(::storage::FileName, _impl_._has_bits_),
         4, // hasbit index offset
         PROTOBUF_FIELD_OFFSET(::storage::FileName, _impl_.filename_),
@@ -679,13 +901,15 @@ const ::uint32_t
 static const ::_pbi::MigrationSchema
     schemas[] ABSL_ATTRIBUTE_SECTION_VARIABLE(protodesc_cold) = {
         {0, sizeof(::storage::FileRequest)},
-        {7, sizeof(::storage::FileName)},
-        {12, sizeof(::storage::FileResponse)},
-        {17, sizeof(::storage::StatusResponse)},
+        {7, sizeof(::storage::MetadataResponse)},
+        {24, sizeof(::storage::FileName)},
+        {29, sizeof(::storage::FileResponse)},
+        {34, sizeof(::storage::StatusResponse)},
 };
 static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
     file_message_globals[] = {
         &::storage::FileRequest_globals_,
+        &::storage::MetadataResponse_globals_,
         &::storage::FileName_globals_,
         &::storage::FileResponse_globals_,
         &::storage::StatusResponse_globals_,
@@ -693,27 +917,32 @@ static const ::_pbi::MessageGlobalsBase* PROTOBUF_NONNULL const
 const char descriptor_table_protodef_storage_2eproto[] ABSL_ATTRIBUTE_SECTION_VARIABLE(
     protodesc_cold) = {
     "\n\rstorage.proto\022\007storage\"0\n\013FileRequest\022"
-    "\020\n\010filename\030\001 \001(\t\022\017\n\007content\030\002 \001(\t\"\034\n\010Fi"
-    "leName\022\020\n\010filename\030\001 \001(\t\"\037\n\014FileResponse"
-    "\022\017\n\007content\030\001 \001(\t\"2\n\016StatusResponse\022\017\n\007s"
-    "uccess\030\001 \001(\010\022\017\n\007message\030\002 \001(\t2\301\001\n\016Storag"
-    "eService\022;\n\nUploadFile\022\024.storage.FileReq"
-    "uest\032\027.storage.StatusResponse\0228\n\014Downloa"
-    "dFile\022\021.storage.FileName\032\025.storage.FileR"
-    "esponse\0228\n\nDeleteFile\022\021.storage.FileName"
-    "\032\027.storage.StatusResponseb\006proto3"
+    "\020\n\010filename\030\001 \001(\t\022\017\n\007content\030\002 \001(\t\"\213\001\n\020M"
+    "etadataResponse\022\017\n\007success\030\001 \001(\010\022\017\n\007mess"
+    "age\030\002 \001(\t\022\020\n\010filename\030\003 \001(\t\022\014\n\004size\030\004 \001("
+    "\003\022\020\n\010checksum\030\005 \001(\t\022\021\n\ttimestamp\030\006 \001(\t\022\020"
+    "\n\010replicas\030\007 \003(\t\"\034\n\010FileName\022\020\n\010filename"
+    "\030\001 \001(\t\"\037\n\014FileResponse\022\017\n\007content\030\001 \001(\t\""
+    "2\n\016StatusResponse\022\017\n\007success\030\001 \001(\010\022\017\n\007me"
+    "ssage\030\002 \001(\t2\376\001\n\016StorageService\022;\n\nUpload"
+    "File\022\024.storage.FileRequest\032\027.storage.Sta"
+    "tusResponse\0228\n\014DownloadFile\022\021.storage.Fi"
+    "leName\032\025.storage.FileResponse\0228\n\nDeleteF"
+    "ile\022\021.storage.FileName\032\027.storage.StatusR"
+    "esponse\022;\n\013GetMetadata\022\021.storage.FileNam"
+    "e\032\031.storage.MetadataResponseb\006proto3"
 };
 static ::absl::once_flag descriptor_table_storage_2eproto_once;
 PROTOBUF_CONSTINIT const ::_pbi::DescriptorTable descriptor_table_storage_2eproto = {
     false,
     false,
-    393,
+    596,
     descriptor_table_protodef_storage_2eproto,
     "storage.proto",
     &descriptor_table_storage_2eproto_once,
     nullptr,
     0,
-    4,
+    5,
     schemas,
     file_message_globals,
     TableStruct_storage_2eproto::offsets,
@@ -971,6 +1200,430 @@ void FileRequest::InternalSwap(FileRequest* PROTOBUF_RESTRICT PROTOBUF_NONNULL o
 }
 
 ::google::protobuf::Metadata FileRequest::GetMetadata() const {
+  return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
+}
+// ===================================================================
+
+MetadataResponse::MetadataResponse(::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, MetadataResponse_get_class_data()) {
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  SharedCtor(arena);
+  // @@protoc_insertion_point(arena_constructor:storage.MetadataResponse)
+}
+PROTOBUF_NDEBUG_INLINE MetadataResponse::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena, const Impl_& from,
+    [[maybe_unused]] const ::storage::MetadataResponse& from_msg)
+      : _has_bits_{from._has_bits_},
+        _cached_size_{0},
+        replicas_ {
+          visibility, ::_pbi::InternalMetadataOffset::Build<
+              ::storage::MetadataResponse,
+              PROTOBUF_FIELD_OFFSET(::storage::MetadataResponse, _impl_.replicas_)>()
+          , from.replicas_
+        }
+        ,
+        message_(arena, from.message_),
+        filename_(arena, from.filename_),
+        checksum_(arena, from.checksum_),
+        timestamp_(arena, from.timestamp_) {}
+
+MetadataResponse::MetadataResponse(
+    ::google::protobuf::Arena* PROTOBUF_NULLABLE arena,
+    const MetadataResponse& from)
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+    : ::google::protobuf::Message(arena, MetadataResponse_get_class_data()) {
+
+#else   // PROTOBUF_CUSTOM_VTABLE
+    : ::google::protobuf::Message(arena) {
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  MetadataResponse* const _this = this;
+  (void)_this;
+  _internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+  new (&_impl_) Impl_(internal_visibility(), arena, from._impl_, from);
+  ::memcpy(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, size_),
+           reinterpret_cast<const char*>(&from._impl_) +
+               offsetof(Impl_, size_),
+           offsetof(Impl_, success_) -
+               offsetof(Impl_, size_) +
+               sizeof(Impl_::success_));
+
+  // @@protoc_insertion_point(copy_constructor:storage.MetadataResponse)
+}
+PROTOBUF_NDEBUG_INLINE MetadataResponse::Impl_::Impl_(
+    [[maybe_unused]] ::google::protobuf::internal::InternalVisibility visibility,
+    [[maybe_unused]] ::google::protobuf::Arena* PROTOBUF_NULLABLE arena)
+      : _cached_size_{0},
+        replicas_ { visibility, ::_pbi::InternalMetadataOffset::Build<
+            ::storage::MetadataResponse,
+            PROTOBUF_FIELD_OFFSET(::storage::MetadataResponse, _impl_.replicas_)>()
+         }
+        ,
+        message_(arena),
+        filename_(arena),
+        checksum_(arena),
+        timestamp_(arena) {}
+
+inline void MetadataResponse::SharedCtor(::_pb::Arena* PROTOBUF_NULLABLE arena) {
+  new (&_impl_) Impl_(internal_visibility(), arena);
+  ::memset(reinterpret_cast<char*>(&_impl_) +
+               offsetof(Impl_, size_),
+           0,
+           offsetof(Impl_, success_) -
+               offsetof(Impl_, size_) +
+               sizeof(Impl_::success_));
+}
+MetadataResponse::~MetadataResponse() {
+  // @@protoc_insertion_point(destructor:storage.MetadataResponse)
+  SharedDtor(*this);
+}
+inline void MetadataResponse::SharedDtor(MessageLite& self) {
+  MetadataResponse& this_ = static_cast<MetadataResponse&>(self);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  this_._internal_metadata_.Delete<::google::protobuf::UnknownFieldSet>();
+  ABSL_DCHECK(this_.GetArena() == nullptr);
+  this_._impl_.message_.Destroy();
+  this_._impl_.filename_.Destroy();
+  this_._impl_.checksum_.Destroy();
+  this_._impl_.timestamp_.Destroy();
+  this_._impl_.~Impl_();
+}
+
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const
+    ::google::protobuf::internal::ClassDataFull MetadataResponse_class_data_ =
+        MetadataResponse::InternalGenerateClassData_(MetadataResponse_globals_._default);
+
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+MetadataResponse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&MetadataResponse_class_data_);
+  ::google::protobuf::internal::PrefetchToLocalCache(MetadataResponse_class_data_.tc_table);
+  return MetadataResponse_class_data_.base();
+}
+#else
+PROTOBUF_ATTRIBUTE_WEAK const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL
+MetadataResponse::GetClassData() const {
+  ::google::protobuf::internal::PrefetchToLocalCache(&MetadataResponse_globals_);
+  ::google::protobuf::internal::PrefetchToLocalCache(
+      ::google::protobuf::internal::MessageGlobalsBase::ToParseTableBase(&MetadataResponse_globals_));
+  return MetadataResponse_globals_.GetClassData();
+}
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+#ifndef PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_CONSTINIT
+PROTOBUF_ATTRIBUTE_INIT_PRIORITY1 const MetadataResponse::ParseTableT_
+    MetadataResponse::_table_ =
+        MetadataResponse::InternalGenerateParseTable_(MetadataResponse_class_data_.base());
+#endif  // !PROTOBUF_MESSAGE_GLOBALS
+PROTOBUF_NOINLINE void MetadataResponse::Clear() {
+// @@protoc_insertion_point(message_clear_start:storage.MetadataResponse)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  cached_has_bits = _impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000001fU)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      _impl_.replicas_.Clear();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      _impl_.message_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      _impl_.filename_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      _impl_.checksum_.ClearNonDefaultToEmpty();
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      _impl_.timestamp_.ClearNonDefaultToEmpty();
+    }
+  }
+  if (BatchCheckHasBit(cached_has_bits, 0x00000060U)) {
+    ::memset(&_impl_.size_, 0, static_cast<::size_t>(
+        reinterpret_cast<char*>(&_impl_.success_) -
+        reinterpret_cast<char*>(&_impl_.size_)) + sizeof(_impl_.success_));
+  }
+  _impl_._has_bits_.Clear();
+  _internal_metadata_.Clear<::google::protobuf::UnknownFieldSet>();
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::uint8_t* PROTOBUF_NONNULL MetadataResponse::_InternalSerialize(
+    const ::google::protobuf::MessageLite& base, ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) {
+  const MetadataResponse& this_ = static_cast<const MetadataResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::uint8_t* PROTOBUF_NONNULL MetadataResponse::_InternalSerialize(
+    ::uint8_t* PROTOBUF_NONNULL target,
+    ::google::protobuf::io::EpsCopyOutputStream* PROTOBUF_NONNULL stream) const {
+  const MetadataResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    this_.CheckHasBitConsistency();
+  }
+  // @@protoc_insertion_point(serialize_to_array_start:storage.MetadataResponse)
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = this_._impl_._has_bits_[0];
+  // bool success = 1;
+  if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+    if (this_._internal_success() != 0) {
+      target = stream->EnsureSpace(target);
+      target = ::_pbi::WireFormatLite::WriteBoolToArray(
+          1, this_._internal_success(), target);
+    }
+  }
+
+  // string message = 2;
+  if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+    if (!this_._internal_message().empty()) {
+      const ::std::string& _s = this_._internal_message();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "storage.MetadataResponse.message");
+      target = stream->WriteStringMaybeAliased(2, _s, target);
+    }
+  }
+
+  // string filename = 3;
+  if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+    if (!this_._internal_filename().empty()) {
+      const ::std::string& _s = this_._internal_filename();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "storage.MetadataResponse.filename");
+      target = stream->WriteStringMaybeAliased(3, _s, target);
+    }
+  }
+
+  // int64 size = 4;
+  if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+    if (this_._internal_size() != 0) {
+      target =
+          ::google::protobuf::internal::WireFormatLite::WriteInt64ToArrayWithField<4>(
+              stream, this_._internal_size(), target);
+    }
+  }
+
+  // string checksum = 5;
+  if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+    if (!this_._internal_checksum().empty()) {
+      const ::std::string& _s = this_._internal_checksum();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "storage.MetadataResponse.checksum");
+      target = stream->WriteStringMaybeAliased(5, _s, target);
+    }
+  }
+
+  // string timestamp = 6;
+  if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+    if (!this_._internal_timestamp().empty()) {
+      const ::std::string& _s = this_._internal_timestamp();
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          _s.data(), static_cast<int>(_s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "storage.MetadataResponse.timestamp");
+      target = stream->WriteStringMaybeAliased(6, _s, target);
+    }
+  }
+
+  // repeated string replicas = 7;
+  if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+    for (int i = 0, n = this_._internal_replicas_size(); i < n; ++i) {
+      const auto& s = this_._internal_replicas().Get(i);
+      ::google::protobuf::internal::WireFormatLite::VerifyUtf8String(
+          s.data(), static_cast<int>(s.length()), ::google::protobuf::internal::WireFormatLite::SERIALIZE, "storage.MetadataResponse.replicas");
+      target = stream->WriteString(7, s, target);
+    }
+  }
+
+  if (ABSL_PREDICT_FALSE(this_._internal_metadata_.have_unknown_fields())) {
+    target =
+        ::_pbi::WireFormat::InternalSerializeUnknownFieldsToArray(
+            this_._internal_metadata_.unknown_fields<::google::protobuf::UnknownFieldSet>(::google::protobuf::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:storage.MetadataResponse)
+  return target;
+}
+
+#if defined(PROTOBUF_CUSTOM_VTABLE)
+::size_t MetadataResponse::ByteSizeLong(const MessageLite& base) {
+  const MetadataResponse& this_ = static_cast<const MetadataResponse&>(base);
+#else   // PROTOBUF_CUSTOM_VTABLE
+::size_t MetadataResponse::ByteSizeLong() const {
+  const MetadataResponse& this_ = *this;
+#endif  // PROTOBUF_CUSTOM_VTABLE
+  // @@protoc_insertion_point(message_byte_size_start:storage.MetadataResponse)
+  ::size_t total_size = 0;
+
+  ::uint32_t cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void)cached_has_bits;
+
+  ::_pbi::Prefetch5LinesFrom7Lines(&this_);
+  cached_has_bits = this_._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
+    // repeated string replicas = 7;
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      total_size +=
+          1 * ::google::protobuf::internal::FromIntSize(this_._internal_replicas().size());
+      for (int i = 0, n = this_._internal_replicas().size(); i < n; ++i) {
+        total_size += ::google::protobuf::internal::WireFormatLite::StringSize(
+            this_._internal_replicas().Get(i));
+      }
+    }
+    // string message = 2;
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (!this_._internal_message().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_message());
+      }
+    }
+    // string filename = 3;
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (!this_._internal_filename().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_filename());
+      }
+    }
+    // string checksum = 5;
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (!this_._internal_checksum().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_checksum());
+      }
+    }
+    // string timestamp = 6;
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (!this_._internal_timestamp().empty()) {
+        total_size += 1 + ::google::protobuf::internal::WireFormatLite::StringSize(
+                                        this_._internal_timestamp());
+      }
+    }
+    // int64 size = 4;
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (this_._internal_size() != 0) {
+        total_size += ::_pbi::WireFormatLite::Int64SizePlusOne(
+            this_._internal_size());
+      }
+    }
+    // bool success = 1;
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (this_._internal_success() != 0) {
+        total_size += 2;
+      }
+    }
+  }
+  return this_.MaybeComputeUnknownFieldsSize(total_size,
+                                             &this_._impl_._cached_size_);
+}
+
+void MetadataResponse::MergeImpl(::google::protobuf::MessageLite& to_msg,
+                      const ::google::protobuf::MessageLite& from_msg) {
+   auto* const _this = static_cast<MetadataResponse*>(&to_msg);
+  auto& from = static_cast<const MetadataResponse&>(from_msg);
+  if constexpr (::_pbi::DebugHardenCheckHasBitConsistency()) {
+    from.CheckHasBitConsistency();
+  }
+  ::google::protobuf::Arena* arena = _this->GetArena();
+  // @@protoc_insertion_point(class_specific_merge_from_start:storage.MetadataResponse)
+  ABSL_DCHECK_NE(&from, _this);
+  ::uint32_t cached_has_bits = 0;
+  (void)cached_has_bits;
+
+  cached_has_bits = from._impl_._has_bits_[0];
+  if (BatchCheckHasBit(cached_has_bits, 0x0000007fU)) {
+    if (CheckHasBit(cached_has_bits, 0x00000001U)) {
+      _this->_internal_mutable_replicas()->InternalMergeFromWithArena(
+          ::google::protobuf::MessageLite::internal_visibility(), arena,
+          from._internal_replicas());
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000002U)) {
+      if (!from._internal_message().empty()) {
+        _this->_internal_set_message(from._internal_message());
+      } else {
+        if (_this->_impl_.message_.IsDefault()) {
+          _this->_internal_set_message("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000004U)) {
+      if (!from._internal_filename().empty()) {
+        _this->_internal_set_filename(from._internal_filename());
+      } else {
+        if (_this->_impl_.filename_.IsDefault()) {
+          _this->_internal_set_filename("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000008U)) {
+      if (!from._internal_checksum().empty()) {
+        _this->_internal_set_checksum(from._internal_checksum());
+      } else {
+        if (_this->_impl_.checksum_.IsDefault()) {
+          _this->_internal_set_checksum("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000010U)) {
+      if (!from._internal_timestamp().empty()) {
+        _this->_internal_set_timestamp(from._internal_timestamp());
+      } else {
+        if (_this->_impl_.timestamp_.IsDefault()) {
+          _this->_internal_set_timestamp("");
+        }
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000020U)) {
+      if (from._internal_size() != 0) {
+        _this->_impl_.size_ = from._impl_.size_;
+      }
+    }
+    if (CheckHasBit(cached_has_bits, 0x00000040U)) {
+      if (from._internal_success() != 0) {
+        _this->_impl_.success_ = from._impl_.success_;
+      }
+    }
+  }
+  _this->_impl_._has_bits_[0] |= cached_has_bits;
+  _this->_internal_metadata_.MergeFrom<::google::protobuf::UnknownFieldSet>(
+      from._internal_metadata_);
+}
+
+void MetadataResponse::CopyFrom(const MetadataResponse& from) {
+  // @@protoc_insertion_point(class_specific_copy_from_start:storage.MetadataResponse)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+
+void MetadataResponse::InternalSwap(MetadataResponse* PROTOBUF_RESTRICT PROTOBUF_NONNULL other) {
+  using ::std::swap;
+  auto* arena = GetArena();
+  ABSL_DCHECK_EQ(arena, other->GetArena());
+  _internal_metadata_.InternalSwap(&other->_internal_metadata_);
+  swap(_impl_._has_bits_[0], other->_impl_._has_bits_[0]);
+  _impl_.replicas_.InternalSwap(&other->_impl_.replicas_);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.message_, &other->_impl_.message_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.filename_, &other->_impl_.filename_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.checksum_, &other->_impl_.checksum_, arena);
+  ::_pbi::ArenaStringPtr::InternalSwap(&_impl_.timestamp_, &other->_impl_.timestamp_, arena);
+  ::google::protobuf::internal::memswap<
+      PROTOBUF_FIELD_OFFSET(MetadataResponse, _impl_.success_)
+      + sizeof(MetadataResponse::_impl_.success_)
+      - PROTOBUF_FIELD_OFFSET(MetadataResponse, _impl_.size_)>(
+          reinterpret_cast<char*>(&_impl_.size_),
+          reinterpret_cast<char*>(&other->_impl_.size_));
+}
+
+::google::protobuf::Metadata MetadataResponse::GetMetadata() const {
   return ::google::protobuf::Message::GetMetadataImpl(GetClassData()->full());
 }
 // ===================================================================

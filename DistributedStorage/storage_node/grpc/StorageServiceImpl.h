@@ -17,6 +17,7 @@ using storage::FileRequest;
 using storage::FileName;
 using storage::FileResponse;
 using storage::StatusResponse;
+using storage::MetadataResponse;
 
 class StorageServiceImpl final :
     public StorageService::Service
@@ -36,6 +37,10 @@ public:
     Status DeleteFile(ServerContext* context,
                       const FileName* request,
                       StatusResponse* response) override;
+
+    Status GetMetadata(ServerContext* context,
+                       const FileName* request,
+                       MetadataResponse* response) override;
 
 private:
     Coordinator coordinator;

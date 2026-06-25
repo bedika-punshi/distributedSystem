@@ -95,6 +95,20 @@ bool Coordinator::isAlive(string node)
 {
     return heartbeatManager.isNodeAlive(node);
 }
+static string formatTimestamp(time_t timeValue)
+{
+    tm localTime;
+    localtime_r(&timeValue, &localTime);
+
+    char buffer[64];
+    strftime(buffer,
+             sizeof(buffer),
+             "%Y-%m-%d %H:%M:%S",
+             &localTime);
+
+    return string(buffer);
+}
+
 void Coordinator::addFileMetadata(
     string filename,
     long size,
@@ -111,12 +125,25 @@ void Coordinator::addFileMetadata(
 
     metadata.replicas = replicas;
 
-    metadata.timestamp =
-        to_string(time(nullptr));
+    metadata.timestamp = formatTimestamp(time(nullptr));
 
     metadataManager.addMetadata(
         metadata);
 }
+
+bool Coordinator::getFileMetadata(
+    string filename,
+    FileMetadata& metadata)
+{
+    if(!metadataManager.exists(filename))
+    {
+        return false;
+    }
+
+    metadata = metadataManager.getMetadata(filename);
+    return true;
+}
+
 void Coordinator::showMetadata(
     string filename)
 {

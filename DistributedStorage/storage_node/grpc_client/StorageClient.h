@@ -15,6 +15,7 @@ using storage::FileRequest;
 using storage::FileName;
 using storage::FileResponse;
 using storage::StatusResponse;
+using storage::MetadataResponse;
 
 class StorageClient
 {
@@ -35,6 +36,9 @@ public:
         std::string filename);
 
     void deleteFile(
+        std::string filename);
+
+    void getMetadata(
         std::string filename);
 };
 

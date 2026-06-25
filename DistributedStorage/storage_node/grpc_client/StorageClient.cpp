@@ -37,6 +37,44 @@ void StorageClient::uploadFile(
     }
 }
 
+void StorageClient::getMetadata(
+    string filename)
+{
+    FileName request;
+    request.set_filename(filename);
+
+    MetadataResponse response;
+    ClientContext context;
+
+    Status status =
+        stub_->GetMetadata(
+            &context,
+            request,
+            &response);
+
+    if(status.ok())
+    {
+        if(response.success())
+        {
+            cout << "----- METADATA -----" << endl;
+            cout << "Filename: " << response.filename() << endl;
+            cout << "Size: " << response.size() << " bytes" << endl;
+            cout << "Checksum: " << response.checksum() << endl;
+            cout << "Timestamp: " << response.timestamp() << endl;
+            cout << "Replicas: ";
+            for(const auto& replica : response.replicas())
+            {
+                cout << replica << " ";
+            }
+            cout << endl;
+        }
+        else
+        {
+            cout << response.message() << endl;
+        }
+    }
+}
+
 void StorageClient::downloadFile(
     string filename)
 {

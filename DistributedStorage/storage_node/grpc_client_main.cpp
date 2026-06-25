@@ -57,6 +57,11 @@ int main()
             client.deleteFile(
                 filename);
         }
+        else if(operation == "META")
+        {
+            client.getMetadata(
+                filename);
+        }
         else if(operation == "EXIT")
         {
             break;

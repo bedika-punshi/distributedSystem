@@ -26,6 +26,7 @@ static const char* StorageService_method_names[] = {
   "/storage.StorageService/UploadFile",
   "/storage.StorageService/DownloadFile",
   "/storage.StorageService/DeleteFile",
+  "/storage.StorageService/GetMetadata",
 };
 
 std::unique_ptr< StorageService::Stub> StorageService::NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options) {
@@ -38,6 +39,7 @@ StorageService::Stub::Stub(const std::shared_ptr< ::grpc::ChannelInterface>& cha
   : channel_(channel), rpcmethod_UploadFile_(StorageService_method_names[0], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   , rpcmethod_DownloadFile_(StorageService_method_names[1], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   , rpcmethod_DeleteFile_(StorageService_method_names[2], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_GetMetadata_(StorageService_method_names[3], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   {}
 
 ::grpc::Status StorageService::Stub::UploadFile(::grpc::ClientContext* context, const ::storage::FileRequest& request, ::storage::StatusResponse* response) {
@@ -109,6 +111,29 @@ void StorageService::Stub::async::DeleteFile(::grpc::ClientContext* context, con
   return result;
 }
 
+::grpc::Status StorageService::Stub::GetMetadata(::grpc::ClientContext* context, const ::storage::FileName& request, ::storage::MetadataResponse* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::storage::FileName, ::storage::MetadataResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_GetMetadata_, context, request, response);
+}
+
+void StorageService::Stub::async::GetMetadata(::grpc::ClientContext* context, const ::storage::FileName* request, ::storage::MetadataResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::storage::FileName, ::storage::MetadataResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_GetMetadata_, context, request, response, std::move(f));
+}
+
+void StorageService::Stub::async::GetMetadata(::grpc::ClientContext* context, const ::storage::FileName* request, ::storage::MetadataResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_GetMetadata_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::storage::MetadataResponse>* StorageService::Stub::PrepareAsyncGetMetadataRaw(::grpc::ClientContext* context, const ::storage::FileName& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::storage::MetadataResponse, ::storage::FileName, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_GetMetadata_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::storage::MetadataResponse>* StorageService::Stub::AsyncGetMetadataRaw(::grpc::ClientContext* context, const ::storage::FileName& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncGetMetadataRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
 StorageService::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       StorageService_method_names[0],
@@ -140,6 +165,16 @@ StorageService::Service::Service() {
              ::storage::StatusResponse* resp) {
                return service->DeleteFile(ctx, req, resp);
              }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      StorageService_method_names[3],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< StorageService::Service, ::storage::FileName, ::storage::MetadataResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](StorageService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::storage::FileName* req,
+             ::storage::MetadataResponse* resp) {
+               return service->GetMetadata(ctx, req, resp);
+             }, this)));
 }
 
 StorageService::Service::~Service() {
@@ -160,6 +195,13 @@ StorageService::Service::~Service() {
 }
 
 ::grpc::Status StorageService::Service::DeleteFile(::grpc::ServerContext* context, const ::storage::FileName* request, ::storage::StatusResponse* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status StorageService::Service::GetMetadata(::grpc::ServerContext* context, const ::storage::FileName* request, ::storage::MetadataResponse* response) {
   (void) context;
   (void) request;
   (void) response;
