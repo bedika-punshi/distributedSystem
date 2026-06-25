@@ -474,12 +474,14 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MetadataResponse final : public ::g
   // accessors -------------------------------------------------------
   enum : int {
     kReplicasFieldNumber = 7,
+    kChunkIdsFieldNumber = 9,
     kMessageFieldNumber = 2,
     kFilenameFieldNumber = 3,
     kChecksumFieldNumber = 5,
     kTimestampFieldNumber = 6,
     kSizeFieldNumber = 4,
     kSuccessFieldNumber = 1,
+    kChunkCountFieldNumber = 8,
   };
   // repeated string replicas = 7;
   [[nodiscard]] int replicas_size()
@@ -506,6 +508,33 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MetadataResponse final : public ::g
   private:
   const ::google::protobuf::RepeatedPtrField<::std::string>& _internal_replicas() const;
   ::google::protobuf::RepeatedPtrField<::std::string>* PROTOBUF_NONNULL _internal_mutable_replicas();
+
+  public:
+  // repeated string chunk_ids = 9;
+  [[nodiscard]] int chunk_ids_size()
+      const;
+  private:
+  int _internal_chunk_ids_size() const;
+
+  public:
+  void clear_chunk_ids() ;
+  [[nodiscard]] const ::std::string& chunk_ids(int index) const;
+  ::std::string* PROTOBUF_NONNULL mutable_chunk_ids(int index);
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void set_chunk_ids(int index, Arg_&& value, Args_... args);
+  ::std::string* PROTOBUF_NONNULL add_chunk_ids();
+  template <typename Arg_ = const ::std::string&, typename... Args_>
+  void add_chunk_ids(Arg_&& value, Args_... args);
+  [[nodiscard]] const
+      ::google::protobuf::RepeatedPtrField<::std::string>&
+      chunk_ids() const;
+  [[nodiscard]] ::google::protobuf::RepeatedPtrField<::std::string>*
+      PROTOBUF_NONNULL
+      mutable_chunk_ids();
+
+  private:
+  const ::google::protobuf::RepeatedPtrField<::std::string>& _internal_chunk_ids() const;
+  ::google::protobuf::RepeatedPtrField<::std::string>* PROTOBUF_NONNULL _internal_mutable_chunk_ids();
 
   public:
   // string message = 2;
@@ -588,12 +617,22 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MetadataResponse final : public ::g
   void _internal_set_success(bool value);
 
   public:
+  // int32 chunk_count = 8;
+  void clear_chunk_count() ;
+  [[nodiscard]] ::int32_t chunk_count() const;
+  void set_chunk_count(::int32_t value);
+
+  private:
+  ::int32_t _internal_chunk_count() const;
+  void _internal_set_chunk_count(::int32_t value);
+
+  public:
   // @@protoc_insertion_point(class_scope:storage.MetadataResponse)
  private:
   class _Internal;
   using ParseTableT_ =
-      ::google::protobuf::internal::TcParseTable<3, 7,
-                          0, 73,
+      ::google::protobuf::internal::TcParseTable<4, 9,
+                          0, 90,
                           2>;
   static constexpr ParseTableT_ InternalGenerateParseTable_(
       const ::google::protobuf::internal::ClassData* PROTOBUF_NONNULL class_data);
@@ -622,12 +661,14 @@ class  PROTOBUF_FUTURE_ADD_EARLY_WARN_UNUSED MetadataResponse final : public ::g
     ::google::protobuf::internal::HasBits<1> _has_bits_;
     ::google::protobuf::internal::CachedSize _cached_size_;
     ::google::protobuf::RepeatedPtrField<::std::string> replicas_;
+    ::google::protobuf::RepeatedPtrField<::std::string> chunk_ids_;
     ::google::protobuf::internal::ArenaStringPtr message_;
     ::google::protobuf::internal::ArenaStringPtr filename_;
     ::google::protobuf::internal::ArenaStringPtr checksum_;
     ::google::protobuf::internal::ArenaStringPtr timestamp_;
     ::int64_t size_;
     bool success_;
+    ::int32_t chunk_count_;
     PROTOBUF_TSAN_DECLARE_MEMBER
   };
   union { Impl_ _impl_; };
@@ -1421,7 +1462,7 @@ inline void FileRequest::set_allocated_content(::std::string* PROTOBUF_NULLABLE 
 inline void MetadataResponse::clear_success() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.success_ = false;
-  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000080U);
 }
 inline bool MetadataResponse::success() const {
   // @@protoc_insertion_point(field_get:storage.MetadataResponse.success)
@@ -1429,7 +1470,7 @@ inline bool MetadataResponse::success() const {
 }
 inline void MetadataResponse::set_success(bool value) {
   _internal_set_success(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000080U);
   // @@protoc_insertion_point(field_set:storage.MetadataResponse.success)
 }
 inline bool MetadataResponse::_internal_success() const {
@@ -1445,7 +1486,7 @@ inline void MetadataResponse::_internal_set_success(bool value) {
 inline void MetadataResponse::clear_message() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.message_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
 }
 inline const ::std::string& MetadataResponse::message() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -1455,13 +1496,13 @@ inline const ::std::string& MetadataResponse::message() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void MetadataResponse::set_message(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   _impl_.message_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:storage.MetadataResponse.message)
 }
 inline ::std::string* PROTOBUF_NONNULL MetadataResponse::mutable_message()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   ::std::string* _s = _internal_mutable_message();
   // @@protoc_insertion_point(field_mutable:storage.MetadataResponse.message)
   return _s;
@@ -1481,10 +1522,10 @@ inline ::std::string* PROTOBUF_NONNULL MetadataResponse::_internal_mutable_messa
 inline ::std::string* PROTOBUF_NULLABLE MetadataResponse::release_message() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:storage.MetadataResponse.message)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000002U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   auto* released = _impl_.message_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.message_.Set("", GetArena());
@@ -1494,9 +1535,9 @@ inline ::std::string* PROTOBUF_NULLABLE MetadataResponse::release_message() {
 inline void MetadataResponse::set_allocated_message(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
   }
   _impl_.message_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.message_.IsDefault()) {
@@ -1509,7 +1550,7 @@ inline void MetadataResponse::set_allocated_message(::std::string* PROTOBUF_NULL
 inline void MetadataResponse::clear_filename() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.filename_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
 }
 inline const ::std::string& MetadataResponse::filename() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -1519,13 +1560,13 @@ inline const ::std::string& MetadataResponse::filename() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void MetadataResponse::set_filename(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   _impl_.filename_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:storage.MetadataResponse.filename)
 }
 inline ::std::string* PROTOBUF_NONNULL MetadataResponse::mutable_filename()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   ::std::string* _s = _internal_mutable_filename();
   // @@protoc_insertion_point(field_mutable:storage.MetadataResponse.filename)
   return _s;
@@ -1545,10 +1586,10 @@ inline ::std::string* PROTOBUF_NONNULL MetadataResponse::_internal_mutable_filen
 inline ::std::string* PROTOBUF_NULLABLE MetadataResponse::release_filename() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:storage.MetadataResponse.filename)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000004U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   auto* released = _impl_.filename_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.filename_.Set("", GetArena());
@@ -1558,9 +1599,9 @@ inline ::std::string* PROTOBUF_NULLABLE MetadataResponse::release_filename() {
 inline void MetadataResponse::set_allocated_filename(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000004U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000004U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
   }
   _impl_.filename_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.filename_.IsDefault()) {
@@ -1573,7 +1614,7 @@ inline void MetadataResponse::set_allocated_filename(::std::string* PROTOBUF_NUL
 inline void MetadataResponse::clear_size() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.size_ = ::int64_t{0};
-  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000040U);
 }
 inline ::int64_t MetadataResponse::size() const {
   // @@protoc_insertion_point(field_get:storage.MetadataResponse.size)
@@ -1581,7 +1622,7 @@ inline ::int64_t MetadataResponse::size() const {
 }
 inline void MetadataResponse::set_size(::int64_t value) {
   _internal_set_size(value);
-  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000040U);
   // @@protoc_insertion_point(field_set:storage.MetadataResponse.size)
 }
 inline ::int64_t MetadataResponse::_internal_size() const {
@@ -1597,7 +1638,7 @@ inline void MetadataResponse::_internal_set_size(::int64_t value) {
 inline void MetadataResponse::clear_checksum() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.checksum_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
 }
 inline const ::std::string& MetadataResponse::checksum() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -1607,13 +1648,13 @@ inline const ::std::string& MetadataResponse::checksum() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void MetadataResponse::set_checksum(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   _impl_.checksum_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:storage.MetadataResponse.checksum)
 }
 inline ::std::string* PROTOBUF_NONNULL MetadataResponse::mutable_checksum()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   ::std::string* _s = _internal_mutable_checksum();
   // @@protoc_insertion_point(field_mutable:storage.MetadataResponse.checksum)
   return _s;
@@ -1633,10 +1674,10 @@ inline ::std::string* PROTOBUF_NONNULL MetadataResponse::_internal_mutable_check
 inline ::std::string* PROTOBUF_NULLABLE MetadataResponse::release_checksum() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:storage.MetadataResponse.checksum)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000008U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
   auto* released = _impl_.checksum_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.checksum_.Set("", GetArena());
@@ -1646,9 +1687,9 @@ inline ::std::string* PROTOBUF_NULLABLE MetadataResponse::release_checksum() {
 inline void MetadataResponse::set_allocated_checksum(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000008U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000008U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
   }
   _impl_.checksum_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.checksum_.IsDefault()) {
@@ -1661,7 +1702,7 @@ inline void MetadataResponse::set_allocated_checksum(::std::string* PROTOBUF_NUL
 inline void MetadataResponse::clear_timestamp() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   _impl_.timestamp_.ClearToEmpty();
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
 }
 inline const ::std::string& MetadataResponse::timestamp() const
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
@@ -1671,13 +1712,13 @@ inline const ::std::string& MetadataResponse::timestamp() const
 template <typename Arg_, typename... Args_>
 PROTOBUF_ALWAYS_INLINE void MetadataResponse::set_timestamp(Arg_&& arg, Args_... args) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   _impl_.timestamp_.Set(static_cast<Arg_&&>(arg), args..., GetArena());
   // @@protoc_insertion_point(field_set:storage.MetadataResponse.timestamp)
 }
 inline ::std::string* PROTOBUF_NONNULL MetadataResponse::mutable_timestamp()
     ABSL_ATTRIBUTE_LIFETIME_BOUND {
-  SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+  SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   ::std::string* _s = _internal_mutable_timestamp();
   // @@protoc_insertion_point(field_mutable:storage.MetadataResponse.timestamp)
   return _s;
@@ -1697,10 +1738,10 @@ inline ::std::string* PROTOBUF_NONNULL MetadataResponse::_internal_mutable_times
 inline ::std::string* PROTOBUF_NULLABLE MetadataResponse::release_timestamp() {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   // @@protoc_insertion_point(field_release:storage.MetadataResponse.timestamp)
-  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000010U)) {
+  if (!CheckHasBit(_impl_._has_bits_[0], 0x00000020U)) {
     return nullptr;
   }
-  ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+  ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
   auto* released = _impl_.timestamp_.Release();
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString()) {
     _impl_.timestamp_.Set("", GetArena());
@@ -1710,9 +1751,9 @@ inline ::std::string* PROTOBUF_NULLABLE MetadataResponse::release_timestamp() {
 inline void MetadataResponse::set_allocated_timestamp(::std::string* PROTOBUF_NULLABLE value) {
   ::google::protobuf::internal::TSanWrite(&_impl_);
   if (value != nullptr) {
-    SetHasBit(_impl_._has_bits_[0], 0x00000010U);
+    SetHasBit(_impl_._has_bits_[0], 0x00000020U);
   } else {
-    ClearHasBit(_impl_._has_bits_[0], 0x00000010U);
+    ClearHasBit(_impl_._has_bits_[0], 0x00000020U);
   }
   _impl_.timestamp_.SetAllocated(value, GetArena());
   if (::google::protobuf::internal::DebugHardenForceCopyDefaultString() && _impl_.timestamp_.IsDefault()) {
@@ -1791,6 +1832,102 @@ inline ::google::protobuf::RepeatedPtrField<::std::string>* PROTOBUF_NONNULL
 MetadataResponse::_internal_mutable_replicas() {
   ::google::protobuf::internal::TSanRead(&_impl_);
   return &_impl_.replicas_;
+}
+
+// int32 chunk_count = 8;
+inline void MetadataResponse::clear_chunk_count() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.chunk_count_ = 0;
+  ClearHasBit(_impl_._has_bits_[0], 0x00000100U);
+}
+inline ::int32_t MetadataResponse::chunk_count() const {
+  // @@protoc_insertion_point(field_get:storage.MetadataResponse.chunk_count)
+  return _internal_chunk_count();
+}
+inline void MetadataResponse::set_chunk_count(::int32_t value) {
+  _internal_set_chunk_count(value);
+  SetHasBit(_impl_._has_bits_[0], 0x00000100U);
+  // @@protoc_insertion_point(field_set:storage.MetadataResponse.chunk_count)
+}
+inline ::int32_t MetadataResponse::_internal_chunk_count() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.chunk_count_;
+}
+inline void MetadataResponse::_internal_set_chunk_count(::int32_t value) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.chunk_count_ = value;
+}
+
+// repeated string chunk_ids = 9;
+inline int MetadataResponse::_internal_chunk_ids_size() const {
+  return _internal_chunk_ids().size();
+}
+inline int MetadataResponse::chunk_ids_size() const {
+  return _internal_chunk_ids_size();
+}
+inline void MetadataResponse::clear_chunk_ids() {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  _impl_.chunk_ids_.Clear();
+  ClearHasBit(_impl_._has_bits_[0], 0x00000002U);
+}
+inline ::std::string* PROTOBUF_NONNULL MetadataResponse::add_chunk_ids()
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::std::string* _s =
+      _internal_mutable_chunk_ids()->InternalAddWithArena(
+          ::google::protobuf::MessageLite::internal_visibility(), GetArena());
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_add_mutable:storage.MetadataResponse.chunk_ids)
+  return _s;
+}
+inline const ::std::string& MetadataResponse::chunk_ids(int index) const
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_get:storage.MetadataResponse.chunk_ids)
+  return _internal_chunk_ids().Get(index);
+}
+inline ::std::string* PROTOBUF_NONNULL MetadataResponse::mutable_chunk_ids(int index)
+    ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_mutable:storage.MetadataResponse.chunk_ids)
+  return _internal_mutable_chunk_ids()->Mutable(index);
+}
+template <typename Arg_, typename... Args_>
+inline void MetadataResponse::set_chunk_ids(int index, Arg_&& value, Args_... args) {
+  ::google::protobuf::internal::AssignToString(
+      *_internal_mutable_chunk_ids()->Mutable(index),
+      ::std::forward<Arg_>(value), args... );
+  // @@protoc_insertion_point(field_set:storage.MetadataResponse.chunk_ids)
+}
+template <typename Arg_, typename... Args_>
+inline void MetadataResponse::add_chunk_ids(Arg_&& value, Args_... args) {
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  ::google::protobuf::internal::AddToRepeatedPtrField(
+      ::google::protobuf::MessageLite::internal_visibility(), GetArena(),
+      *_internal_mutable_chunk_ids(), ::std::forward<Arg_>(value),
+      args... );
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_add:storage.MetadataResponse.chunk_ids)
+}
+inline const ::google::protobuf::RepeatedPtrField<::std::string>& MetadataResponse::chunk_ids()
+    const ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  // @@protoc_insertion_point(field_list:storage.MetadataResponse.chunk_ids)
+  return _internal_chunk_ids();
+}
+inline ::google::protobuf::RepeatedPtrField<::std::string>* PROTOBUF_NONNULL
+MetadataResponse::mutable_chunk_ids() ABSL_ATTRIBUTE_LIFETIME_BOUND {
+  SetHasBit(_impl_._has_bits_[0], 0x00000002U);
+  // @@protoc_insertion_point(field_mutable_list:storage.MetadataResponse.chunk_ids)
+  ::google::protobuf::internal::TSanWrite(&_impl_);
+  return _internal_mutable_chunk_ids();
+}
+inline const ::google::protobuf::RepeatedPtrField<::std::string>&
+MetadataResponse::_internal_chunk_ids() const {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return _impl_.chunk_ids_;
+}
+inline ::google::protobuf::RepeatedPtrField<::std::string>* PROTOBUF_NONNULL
+MetadataResponse::_internal_mutable_chunk_ids() {
+  ::google::protobuf::internal::TSanRead(&_impl_);
+  return &_impl_.chunk_ids_;
 }
 
 // -------------------------------------------------------------------

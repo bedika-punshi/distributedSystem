@@ -70,11 +70,7 @@ vector<StorageNode*> Coordinator::getReplicaNodes(string filename)
     vector<StorageNode*> replicas;
 
     vector<string> nodeNames =
-    {
-        "Node1",
-        "Node2",
-        "Node3"
-    };
+        hashRing.getNodes(filename, 3);
 
     for(string nodeName : nodeNames)
     {
@@ -85,6 +81,24 @@ vector<StorageNode*> Coordinator::getReplicaNodes(string filename)
     }
 
     return replicas;
+}
+
+vector<string> Coordinator::getReplicaNodeNames(string filename)
+{
+    vector<string> replicaNames;
+
+    vector<string> nodeNames =
+        hashRing.getNodes(filename, 3);
+
+    for(string nodeName : nodeNames)
+    {
+        if(isAlive(nodeName))
+        {
+            replicaNames.push_back(nodeName);
+        }
+    }
+
+    return replicaNames;
 }
 void Coordinator::simulateFailure(string node)
 {
@@ -113,7 +127,9 @@ void Coordinator::addFileMetadata(
     string filename,
     long size,
     string checksum,
-    vector<string> replicas)
+    vector<string> replicas,
+    vector<string> chunkIds,
+    int chunkCount)
 {
     FileMetadata metadata;
 
@@ -122,6 +138,10 @@ void Coordinator::addFileMetadata(
     metadata.size = size;
 
     metadata.checksum = checksum;
+
+    metadata.chunkCount = chunkCount;
+
+    metadata.chunkIds = chunkIds;
 
     metadata.replicas = replicas;
 
@@ -142,6 +162,12 @@ bool Coordinator::getFileMetadata(
 
     metadata = metadataManager.getMetadata(filename);
     return true;
+}
+
+void Coordinator::removeFileMetadata(
+    string filename)
+{
+    metadataManager.removeMetadata(filename);
 }
 
 void Coordinator::showMetadata(
@@ -176,6 +202,18 @@ void Coordinator::showMetadata(
     cout << "Timestamp: "
          << metadata.timestamp
          << endl;
+
+    cout << "Chunk count: "
+         << metadata.chunkCount
+         << endl;
+
+    cout << "Chunk IDs: ";
+    for(auto& chunkId : metadata.chunkIds)
+    {
+        cout << chunkId << " ";
+    }
+
+    cout << endl;
 
     cout << "Replicas: ";
 

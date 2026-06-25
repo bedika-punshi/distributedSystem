@@ -1,12 +1,22 @@
 #include "../grpc/StorageServiceImpl.h"
 
 #include <iostream>
+#include <unordered_set>
 #include <vector>
 
 using grpc::Status;
 
 StorageServiceImpl::StorageServiceImpl()
 {
+}
+
+static const size_t CHUNK_SIZE = 4;
+
+static string makeChunkId(
+    const string& filename,
+    int chunkIndex)
+{
+    return filename + ".chunk_" + to_string(chunkIndex);
 }
 
 Status StorageServiceImpl::UploadFile(
@@ -17,32 +27,68 @@ Status StorageServiceImpl::UploadFile(
     string filename = request->filename();
     string content = request->content();
 
-    // Replicate to all alive replica nodes
-    vector<StorageNode*> replicas =
-        coordinator.getReplicaNodes(filename);
+    long totalSize = content.size();
+    int chunkCount = 0;
 
-    for(auto replica : replicas)
+    if(totalSize > 0)
     {
-        replica->uploadFile(filename, content);
+        chunkCount = (totalSize + CHUNK_SIZE - 1) / CHUNK_SIZE;
     }
 
-    // store checksum and metadata
+    vector<string> chunkIds;
+    unordered_set<string> replicaSet;
+
+    for(int chunkIndex = 0;
+        chunkIndex < chunkCount;
+        ++chunkIndex)
+    {
+        string chunkId = makeChunkId(filename, chunkIndex);
+        chunkIds.push_back(chunkId);
+
+        size_t start = chunkIndex * CHUNK_SIZE;
+        size_t length = min(CHUNK_SIZE,
+                            content.size() - start);
+
+        string chunkContent =
+            content.substr(start, length);
+
+        vector<StorageNode*> replicas =
+            coordinator.getReplicaNodes(chunkId);
+
+        if(replicas.empty())
+        {
+            response->set_success(false);
+            response->set_message("No alive replica nodes available");
+            return Status::OK;
+        }
+
+        cout << "Chunk "
+             << chunkIndex
+             << " stored on ";
+
+        for(auto replica : replicas)
+        {
+            replica->uploadFile(chunkId, chunkContent);
+            cout << replica->getName() << " ";
+            replicaSet.insert(replica->getName());
+        }
+
+        cout << endl;
+    }
+
     checksumManager.storeChecksum(filename, content);
 
-    // build replica name list (simple alive list)
-    vector<string> replicaNames;
-    vector<string> nodeNames = {"Node1","Node2","Node3"};
-    for(auto &n : nodeNames)
-    {
-        if(coordinator.isAlive(n))
-            replicaNames.push_back(n);
-    }
+    vector<string> replicaNames(
+        replicaSet.begin(),
+        replicaSet.end());
 
     coordinator.addFileMetadata(
         filename,
-        content.size(),
+        totalSize,
         to_string(std::hash<string>{}(content)),
-        replicaNames);
+        replicaNames,
+        chunkIds,
+        chunkCount);
 
     response->set_success(true);
     response->set_message("Upload successful");
@@ -69,24 +115,60 @@ Status StorageServiceImpl::DownloadFile(
 
     cout << "Cache Miss" << endl;
 
-    StorageNode* node = coordinator.getNode(filename);
-
-    if(node == nullptr)
+    FileMetadata metadata;
+    if(!coordinator.getFileMetadata(filename,
+                                    metadata))
     {
         response->set_content("");
         return Status::OK;
     }
 
+    string assembled;
 
-    value = node->readFile(filename);
+    for(int chunkIndex = 0;
+        chunkIndex < metadata.chunkCount;
+        ++chunkIndex)
+    {
+        string chunkId = metadata.chunkIds[chunkIndex];
 
-    if(checksumManager.verifyChecksum(filename, value))
+        cout << "Retrieving chunk "
+             << chunkIndex
+             << endl;
+
+        vector<StorageNode*> replicas =
+            coordinator.getReplicaNodes(chunkId);
+
+        string chunkData;
+
+        for(auto replica : replicas)
+        {
+            chunkData = replica->readFile(chunkId);
+
+            if(!chunkData.empty())
+            {
+                break;
+            }
+        }
+
+        if(chunkData.empty())
+        {
+            response->set_content("");
+            return Status::OK;
+        }
+
+        assembled += chunkData;
+    }
+
+    cout << "Reassembling file" << endl;
+
+    if(checksumManager.verifyChecksum(filename,
+                                      assembled))
     {
         cout << "Checksum Verified" << endl;
 
-        cache.put(filename, value);
+        cache.put(filename, assembled);
 
-        response->set_content(value);
+        response->set_content(assembled);
     }
     else
     {
@@ -104,6 +186,27 @@ Status StorageServiceImpl::DeleteFile(
     StatusResponse* response)
 {
     string filename = request->filename();
+
+    FileMetadata metadata;
+    if(coordinator.getFileMetadata(filename,
+                                   metadata))
+    {
+        for(const string& chunkId : metadata.chunkIds)
+        {
+            vector<StorageNode*> replicas =
+                coordinator.getReplicaNodes(chunkId);
+
+            for(auto replica : replicas)
+            {
+                replica->deleteFile(chunkId);
+            }
+        }
+
+        coordinator.removeFileMetadata(filename);
+        response->set_success(true);
+        response->set_message("Delete successful");
+        return Status::OK;
+    }
 
     StorageNode* node = coordinator.getNode(filename);
 
@@ -146,10 +249,16 @@ Status StorageServiceImpl::GetMetadata(
     response->set_size(metadata.size);
     response->set_checksum(metadata.checksum);
     response->set_timestamp(metadata.timestamp);
+    response->set_chunk_count(metadata.chunkCount);
 
     for(const string& node : metadata.replicas)
     {
         response->add_replicas(node);
+    }
+
+    for(const string& chunkId : metadata.chunkIds)
+    {
+        response->add_chunk_ids(chunkId);
     }
 
     return Status::OK;

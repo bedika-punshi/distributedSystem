@@ -3,6 +3,7 @@
 
 #include <map>
 #include <string>
+#include <vector>
 
 using namespace std;
 
@@ -17,6 +18,9 @@ public:
     void addNode(string node);
 
     string getNode(string filename);
+
+    vector<string> getNodes(string filename,
+                             int count);
 };
 
 #endif

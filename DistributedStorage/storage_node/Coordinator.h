@@ -29,6 +29,8 @@ public:
 
     vector<StorageNode*> getReplicaNodes(string filename);
 
+    vector<string> getReplicaNodeNames(string filename);
+
     void simulateFailure(string node);
 
     bool isAlive(string node);
@@ -36,11 +38,16 @@ public:
     string filename,
     long size,
     string checksum,
-    vector<string> replicas);
+    vector<string> replicas,
+    vector<string> chunkIds,
+    int chunkCount);
 
     bool getFileMetadata(
     string filename,
     FileMetadata& metadata);
+
+    void removeFileMetadata(
+    string filename);
 
     void showMetadata(
     string filename);

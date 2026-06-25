@@ -17,6 +17,10 @@ struct FileMetadata
 
     string timestamp;
 
+    int chunkCount;
+
+    vector<string> chunkIds;
+
     vector<string> replicas;
 };
 

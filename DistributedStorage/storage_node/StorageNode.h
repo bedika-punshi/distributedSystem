@@ -18,6 +18,8 @@ public:
 
     StorageNode(string path);
 
+    string getName() const;
+
     void uploadFile(string filename,
                     string content);
 

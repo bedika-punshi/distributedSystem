@@ -61,6 +61,13 @@ void StorageClient::getMetadata(
             cout << "Size: " << response.size() << " bytes" << endl;
             cout << "Checksum: " << response.checksum() << endl;
             cout << "Timestamp: " << response.timestamp() << endl;
+            cout << "Chunk count: " << response.chunk_count() << endl;
+            cout << "Chunk IDs: ";
+            for(const auto& chunkId : response.chunk_ids())
+            {
+                cout << chunkId << " ";
+            }
+            cout << endl;
             cout << "Replicas: ";
             for(const auto& replica : response.replicas())
             {

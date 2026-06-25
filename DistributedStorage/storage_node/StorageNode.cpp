@@ -13,6 +13,11 @@ StorageNode::StorageNode(string path)
     nodePath = path;
 }
 
+string StorageNode::getName() const
+{
+    return nodePath;
+}
+
 void StorageNode::uploadFile(string filename,
                              string content)
 {
@@ -20,11 +25,11 @@ void StorageNode::uploadFile(string filename,
 
     string fullPath = nodePath + "/" + filename;
 
-    ofstream file(fullPath);
+    ofstream file(fullPath, ios::binary);
 
     if(file.is_open())
     {
-        file << content;
+        file.write(content.data(), content.size());
 
         file.close();
 
@@ -93,15 +98,16 @@ string StorageNode::readFile(string filename)
     string fullPath =
         nodePath + "/" + filename;
 
-    ifstream file(fullPath);
+    ifstream file(fullPath, ios::binary);
 
-    string content;
-    string line;
-
-    while(getline(file,line))
+    if(!file.is_open())
     {
-        content += line;
+        return string();
     }
+
+    string content(
+        (istreambuf_iterator<char>(file)),
+        istreambuf_iterator<char>());
 
     file.close();
 

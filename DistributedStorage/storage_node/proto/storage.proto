@@ -39,6 +39,10 @@ message MetadataResponse
     string timestamp = 6;
 
     repeated string replicas = 7;
+
+    int32 chunk_count = 8;
+
+    repeated string chunk_ids = 9;
 }
 
 message FileName
