@@ -51,6 +51,11 @@ public:
 
     void showMetadata(
     string filename);
+
+    void recoverNode(
+    string nodeName);
+
+    vector<string> getAllFilenames();
 };
 
 #endif

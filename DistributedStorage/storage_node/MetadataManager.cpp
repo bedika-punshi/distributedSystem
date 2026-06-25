@@ -28,3 +28,15 @@ void MetadataManager::removeMetadata(
     metadataTable.erase(
         filename);
 }
+
+vector<string> MetadataManager::getAllFilenames()
+{
+    vector<string> filenames;
+
+    for(auto& pair : metadataTable)
+    {
+        filenames.push_back(pair.first);
+    }
+
+    return filenames;
+}

@@ -27,6 +27,7 @@ static const char* StorageService_method_names[] = {
   "/storage.StorageService/DownloadFile",
   "/storage.StorageService/DeleteFile",
   "/storage.StorageService/GetMetadata",
+  "/storage.StorageService/RecoverNode",
 };
 
 std::unique_ptr< StorageService::Stub> StorageService::NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options) {
@@ -40,6 +41,7 @@ StorageService::Stub::Stub(const std::shared_ptr< ::grpc::ChannelInterface>& cha
   , rpcmethod_DownloadFile_(StorageService_method_names[1], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   , rpcmethod_DeleteFile_(StorageService_method_names[2], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   , rpcmethod_GetMetadata_(StorageService_method_names[3], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  , rpcmethod_RecoverNode_(StorageService_method_names[4], options.suffix_for_stats(),::grpc::internal::RpcMethod::NORMAL_RPC, channel)
   {}
 
 ::grpc::Status StorageService::Stub::UploadFile(::grpc::ClientContext* context, const ::storage::FileRequest& request, ::storage::StatusResponse* response) {
@@ -134,6 +136,29 @@ void StorageService::Stub::async::GetMetadata(::grpc::ClientContext* context, co
   return result;
 }
 
+::grpc::Status StorageService::Stub::RecoverNode(::grpc::ClientContext* context, const ::storage::NodeName& request, ::storage::StatusResponse* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::storage::NodeName, ::storage::StatusResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_RecoverNode_, context, request, response);
+}
+
+void StorageService::Stub::async::RecoverNode(::grpc::ClientContext* context, const ::storage::NodeName* request, ::storage::StatusResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::storage::NodeName, ::storage::StatusResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_RecoverNode_, context, request, response, std::move(f));
+}
+
+void StorageService::Stub::async::RecoverNode(::grpc::ClientContext* context, const ::storage::NodeName* request, ::storage::StatusResponse* response, ::grpc::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_RecoverNode_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::storage::StatusResponse>* StorageService::Stub::PrepareAsyncRecoverNodeRaw(::grpc::ClientContext* context, const ::storage::NodeName& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::storage::StatusResponse, ::storage::NodeName, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_RecoverNode_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::storage::StatusResponse>* StorageService::Stub::AsyncRecoverNodeRaw(::grpc::ClientContext* context, const ::storage::NodeName& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncRecoverNodeRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
 StorageService::Service::Service() {
   AddMethod(new ::grpc::internal::RpcServiceMethod(
       StorageService_method_names[0],
@@ -175,6 +200,16 @@ StorageService::Service::Service() {
              ::storage::MetadataResponse* resp) {
                return service->GetMetadata(ctx, req, resp);
              }, this)));
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      StorageService_method_names[4],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< StorageService::Service, ::storage::NodeName, ::storage::StatusResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](StorageService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::storage::NodeName* req,
+             ::storage::StatusResponse* resp) {
+               return service->RecoverNode(ctx, req, resp);
+             }, this)));
 }
 
 StorageService::Service::~Service() {
@@ -202,6 +237,13 @@ StorageService::Service::~Service() {
 }
 
 ::grpc::Status StorageService::Service::GetMetadata(::grpc::ServerContext* context, const ::storage::FileName* request, ::storage::MetadataResponse* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+::grpc::Status StorageService::Service::RecoverNode(::grpc::ServerContext* context, const ::storage::NodeName* request, ::storage::StatusResponse* response) {
   (void) context;
   (void) request;
   (void) response;

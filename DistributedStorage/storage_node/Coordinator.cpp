@@ -225,3 +225,106 @@ void Coordinator::showMetadata(
 
     cout << endl;
 }
+
+vector<string> Coordinator::getAllFilenames()
+{
+    return metadataManager.getAllFilenames();
+}
+
+void Coordinator::recoverNode(string nodeName)
+{
+    cout << "\n" << nodeName << " recovered\n\n";
+
+    cout << "Scanning metadata...\n\n";
+
+    vector<string> allFiles = getAllFilenames();
+
+    if(allFiles.empty())
+    {
+        cout << "No files to recover\n";
+        return;
+    }
+
+    int recoveredCount = 0;
+
+    for(string filename : allFiles)
+    {
+        if(!metadataManager.exists(filename))
+        {
+            continue;
+        }
+
+        FileMetadata metadata =
+            metadataManager.getMetadata(filename);
+
+        for(int i = 0; i < metadata.chunkCount; i++)
+        {
+            string chunkId =
+                metadata.chunkIds[i];
+
+            string chunkPath =
+                filename + ".chunk_" +
+                to_string(i);
+
+            bool nodeHasChunk =
+                false;
+
+            for(auto replica : metadata.replicas)
+            {
+                if(replica == nodeName)
+                {
+                    if(nodes[nodeName] != nullptr)
+                    {
+                        string chunkContent =
+                            nodes[replica]->readFile(
+                                chunkPath);
+
+                        if(!chunkContent.empty())
+                        {
+                            nodeHasChunk = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if(!nodeHasChunk)
+            {
+                for(auto replica : metadata.replicas)
+                {
+                    if(replica != nodeName &&
+                       isAlive(replica))
+                    {
+                        cout << "Restoring chunk:\n"
+                             << chunkPath
+                             << "\n\n";
+
+                        string chunkContent =
+                            nodes[replica]->readFile(
+                                chunkPath);
+
+                        if(!chunkContent.empty())
+                        {
+                            nodes[nodeName]->uploadFile(
+                                chunkPath,
+                                chunkContent);
+
+                            cout << "Copied from "
+                                 << replica
+                                 << " to "
+                                 << nodeName
+                                 << "\n\n";
+
+                            recoveredCount++;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    cout << "Recovery complete\n";
+    cout << "Restored " << recoveredCount
+         << " chunks\n";
+}

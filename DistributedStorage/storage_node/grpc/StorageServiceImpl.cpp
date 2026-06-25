@@ -3,6 +3,7 @@
 #include <iostream>
 #include <unordered_set>
 #include <vector>
+#include <exception>
 
 using grpc::Status;
 
@@ -262,4 +263,30 @@ Status StorageServiceImpl::GetMetadata(
     }
 
     return Status::OK;
+}
+
+Status StorageServiceImpl::RecoverNode(
+    ServerContext* context,
+    const NodeName* request,
+    StatusResponse* response)
+{
+    string nodeName = request->node_name();
+
+    try
+    {
+        coordinator.recoverNode(nodeName);
+
+        response->set_success(true);
+        response->set_message("Recovery completed successfully for " + nodeName);
+
+        return Status::OK;
+    }
+    catch(const exception& e)
+    {
+        response->set_success(false);
+        response->set_message("Recovery failed: " + string(e.what()));
+
+        return Status(grpc::StatusCode::INTERNAL,
+                      "Recovery failed");
+    }
 }

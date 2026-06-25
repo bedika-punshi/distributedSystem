@@ -129,3 +129,33 @@ void StorageClient::deleteFile(
              << endl;
     }
 }
+
+void StorageClient::recoverNode(
+    string nodeName)
+{
+    NodeName request;
+
+    request.set_node_name(nodeName);
+
+    StatusResponse response;
+
+    ClientContext context;
+
+    Status status =
+        stub_->RecoverNode(
+            &context,
+            request,
+            &response);
+
+    if(status.ok())
+    {
+        cout << response.message()
+             << endl;
+    }
+    else
+    {
+        cout << "Recovery failed: "
+             << status.error_message()
+             << endl;
+    }
+}

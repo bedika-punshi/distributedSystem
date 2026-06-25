@@ -62,6 +62,11 @@ int main()
             client.getMetadata(
                 filename);
         }
+        else if(operation == "RECOVER")
+        {
+            client.recoverNode(
+                filename);
+        }
         else if(operation == "EXIT")
         {
             break;

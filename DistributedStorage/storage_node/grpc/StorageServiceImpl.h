@@ -18,6 +18,7 @@ using storage::FileName;
 using storage::FileResponse;
 using storage::StatusResponse;
 using storage::MetadataResponse;
+using storage::NodeName;
 
 class StorageServiceImpl final :
     public StorageService::Service
@@ -41,6 +42,10 @@ public:
     Status GetMetadata(ServerContext* context,
                        const FileName* request,
                        MetadataResponse* response) override;
+
+    Status RecoverNode(ServerContext* context,
+                       const NodeName* request,
+                       StatusResponse* response) override;
 
 private:
     Coordinator coordinator;

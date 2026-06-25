@@ -64,6 +64,13 @@ class StorageService final {
     std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::storage::MetadataResponse>> PrepareAsyncGetMetadata(::grpc::ClientContext* context, const ::storage::FileName& request, ::grpc::CompletionQueue* cq) {
       return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::storage::MetadataResponse>>(PrepareAsyncGetMetadataRaw(context, request, cq));
     }
+    virtual ::grpc::Status RecoverNode(::grpc::ClientContext* context, const ::storage::NodeName& request, ::storage::StatusResponse* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::storage::StatusResponse>> AsyncRecoverNode(::grpc::ClientContext* context, const ::storage::NodeName& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::storage::StatusResponse>>(AsyncRecoverNodeRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::storage::StatusResponse>> PrepareAsyncRecoverNode(::grpc::ClientContext* context, const ::storage::NodeName& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::storage::StatusResponse>>(PrepareAsyncRecoverNodeRaw(context, request, cq));
+    }
     class async_interface {
      public:
       virtual ~async_interface() {}
@@ -75,6 +82,8 @@ class StorageService final {
       virtual void DeleteFile(::grpc::ClientContext* context, const ::storage::FileName* request, ::storage::StatusResponse* response, ::grpc::ClientUnaryReactor* reactor) = 0;
       virtual void GetMetadata(::grpc::ClientContext* context, const ::storage::FileName* request, ::storage::MetadataResponse* response, std::function<void(::grpc::Status)>) = 0;
       virtual void GetMetadata(::grpc::ClientContext* context, const ::storage::FileName* request, ::storage::MetadataResponse* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      virtual void RecoverNode(::grpc::ClientContext* context, const ::storage::NodeName* request, ::storage::StatusResponse* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void RecoverNode(::grpc::ClientContext* context, const ::storage::NodeName* request, ::storage::StatusResponse* response, ::grpc::ClientUnaryReactor* reactor) = 0;
     };
     typedef class async_interface experimental_async_interface;
     virtual class async_interface* async() { return nullptr; }
@@ -88,6 +97,8 @@ class StorageService final {
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::storage::StatusResponse>* PrepareAsyncDeleteFileRaw(::grpc::ClientContext* context, const ::storage::FileName& request, ::grpc::CompletionQueue* cq) = 0;
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::storage::MetadataResponse>* AsyncGetMetadataRaw(::grpc::ClientContext* context, const ::storage::FileName& request, ::grpc::CompletionQueue* cq) = 0;
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::storage::MetadataResponse>* PrepareAsyncGetMetadataRaw(::grpc::ClientContext* context, const ::storage::FileName& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::storage::StatusResponse>* AsyncRecoverNodeRaw(::grpc::ClientContext* context, const ::storage::NodeName& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::storage::StatusResponse>* PrepareAsyncRecoverNodeRaw(::grpc::ClientContext* context, const ::storage::NodeName& request, ::grpc::CompletionQueue* cq) = 0;
   };
   class Stub final : public StubInterface {
    public:
@@ -120,6 +131,13 @@ class StorageService final {
     std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::storage::MetadataResponse>> PrepareAsyncGetMetadata(::grpc::ClientContext* context, const ::storage::FileName& request, ::grpc::CompletionQueue* cq) {
       return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::storage::MetadataResponse>>(PrepareAsyncGetMetadataRaw(context, request, cq));
     }
+    ::grpc::Status RecoverNode(::grpc::ClientContext* context, const ::storage::NodeName& request, ::storage::StatusResponse* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::storage::StatusResponse>> AsyncRecoverNode(::grpc::ClientContext* context, const ::storage::NodeName& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::storage::StatusResponse>>(AsyncRecoverNodeRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::storage::StatusResponse>> PrepareAsyncRecoverNode(::grpc::ClientContext* context, const ::storage::NodeName& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::storage::StatusResponse>>(PrepareAsyncRecoverNodeRaw(context, request, cq));
+    }
     class async final :
       public StubInterface::async_interface {
      public:
@@ -131,6 +149,8 @@ class StorageService final {
       void DeleteFile(::grpc::ClientContext* context, const ::storage::FileName* request, ::storage::StatusResponse* response, ::grpc::ClientUnaryReactor* reactor) override;
       void GetMetadata(::grpc::ClientContext* context, const ::storage::FileName* request, ::storage::MetadataResponse* response, std::function<void(::grpc::Status)>) override;
       void GetMetadata(::grpc::ClientContext* context, const ::storage::FileName* request, ::storage::MetadataResponse* response, ::grpc::ClientUnaryReactor* reactor) override;
+      void RecoverNode(::grpc::ClientContext* context, const ::storage::NodeName* request, ::storage::StatusResponse* response, std::function<void(::grpc::Status)>) override;
+      void RecoverNode(::grpc::ClientContext* context, const ::storage::NodeName* request, ::storage::StatusResponse* response, ::grpc::ClientUnaryReactor* reactor) override;
      private:
       friend class Stub;
       explicit async(Stub* stub): stub_(stub) { }
@@ -150,10 +170,13 @@ class StorageService final {
     ::grpc::ClientAsyncResponseReader< ::storage::StatusResponse>* PrepareAsyncDeleteFileRaw(::grpc::ClientContext* context, const ::storage::FileName& request, ::grpc::CompletionQueue* cq) override;
     ::grpc::ClientAsyncResponseReader< ::storage::MetadataResponse>* AsyncGetMetadataRaw(::grpc::ClientContext* context, const ::storage::FileName& request, ::grpc::CompletionQueue* cq) override;
     ::grpc::ClientAsyncResponseReader< ::storage::MetadataResponse>* PrepareAsyncGetMetadataRaw(::grpc::ClientContext* context, const ::storage::FileName& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::storage::StatusResponse>* AsyncRecoverNodeRaw(::grpc::ClientContext* context, const ::storage::NodeName& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::storage::StatusResponse>* PrepareAsyncRecoverNodeRaw(::grpc::ClientContext* context, const ::storage::NodeName& request, ::grpc::CompletionQueue* cq) override;
     const ::grpc::internal::RpcMethod rpcmethod_UploadFile_;
     const ::grpc::internal::RpcMethod rpcmethod_DownloadFile_;
     const ::grpc::internal::RpcMethod rpcmethod_DeleteFile_;
     const ::grpc::internal::RpcMethod rpcmethod_GetMetadata_;
+    const ::grpc::internal::RpcMethod rpcmethod_RecoverNode_;
   };
   static std::unique_ptr<Stub> NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options = ::grpc::StubOptions());
 
@@ -165,6 +188,7 @@ class StorageService final {
     virtual ::grpc::Status DownloadFile(::grpc::ServerContext* context, const ::storage::FileName* request, ::storage::FileResponse* response);
     virtual ::grpc::Status DeleteFile(::grpc::ServerContext* context, const ::storage::FileName* request, ::storage::StatusResponse* response);
     virtual ::grpc::Status GetMetadata(::grpc::ServerContext* context, const ::storage::FileName* request, ::storage::MetadataResponse* response);
+    virtual ::grpc::Status RecoverNode(::grpc::ServerContext* context, const ::storage::NodeName* request, ::storage::StatusResponse* response);
   };
   template <class BaseClass>
   class WithAsyncMethod_UploadFile : public BaseClass {
@@ -246,7 +270,27 @@ class StorageService final {
       ::grpc::Service::RequestAsyncUnary(3, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
-  typedef WithAsyncMethod_UploadFile<WithAsyncMethod_DownloadFile<WithAsyncMethod_DeleteFile<WithAsyncMethod_GetMetadata<Service > > > > AsyncService;
+  template <class BaseClass>
+  class WithAsyncMethod_RecoverNode : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_RecoverNode() {
+      ::grpc::Service::MarkMethodAsync(4);
+    }
+    ~WithAsyncMethod_RecoverNode() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status RecoverNode(::grpc::ServerContext* /*context*/, const ::storage::NodeName* /*request*/, ::storage::StatusResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestRecoverNode(::grpc::ServerContext* context, ::storage::NodeName* request, ::grpc::ServerAsyncResponseWriter< ::storage::StatusResponse>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(4, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  typedef WithAsyncMethod_UploadFile<WithAsyncMethod_DownloadFile<WithAsyncMethod_DeleteFile<WithAsyncMethod_GetMetadata<WithAsyncMethod_RecoverNode<Service > > > > > AsyncService;
   template <class BaseClass>
   class WithCallbackMethod_UploadFile : public BaseClass {
    private:
@@ -355,7 +399,34 @@ class StorageService final {
     virtual ::grpc::ServerUnaryReactor* GetMetadata(
       ::grpc::CallbackServerContext* /*context*/, const ::storage::FileName* /*request*/, ::storage::MetadataResponse* /*response*/)  { return nullptr; }
   };
-  typedef WithCallbackMethod_UploadFile<WithCallbackMethod_DownloadFile<WithCallbackMethod_DeleteFile<WithCallbackMethod_GetMetadata<Service > > > > CallbackService;
+  template <class BaseClass>
+  class WithCallbackMethod_RecoverNode : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_RecoverNode() {
+      ::grpc::Service::MarkMethodCallback(4,
+          new ::grpc::internal::CallbackUnaryHandler< ::storage::NodeName, ::storage::StatusResponse>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::storage::NodeName* request, ::storage::StatusResponse* response) { return this->RecoverNode(context, request, response); }));}
+    void SetMessageAllocatorFor_RecoverNode(
+        ::grpc::MessageAllocator< ::storage::NodeName, ::storage::StatusResponse>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(4);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::storage::NodeName, ::storage::StatusResponse>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~WithCallbackMethod_RecoverNode() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status RecoverNode(::grpc::ServerContext* /*context*/, const ::storage::NodeName* /*request*/, ::storage::StatusResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* RecoverNode(
+      ::grpc::CallbackServerContext* /*context*/, const ::storage::NodeName* /*request*/, ::storage::StatusResponse* /*response*/)  { return nullptr; }
+  };
+  typedef WithCallbackMethod_UploadFile<WithCallbackMethod_DownloadFile<WithCallbackMethod_DeleteFile<WithCallbackMethod_GetMetadata<WithCallbackMethod_RecoverNode<Service > > > > > CallbackService;
   typedef CallbackService ExperimentalCallbackService;
   template <class BaseClass>
   class WithGenericMethod_UploadFile : public BaseClass {
@@ -421,6 +492,23 @@ class StorageService final {
     }
     // disable synchronous version of this method
     ::grpc::Status GetMetadata(::grpc::ServerContext* /*context*/, const ::storage::FileName* /*request*/, ::storage::MetadataResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithGenericMethod_RecoverNode : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_RecoverNode() {
+      ::grpc::Service::MarkMethodGeneric(4);
+    }
+    ~WithGenericMethod_RecoverNode() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status RecoverNode(::grpc::ServerContext* /*context*/, const ::storage::NodeName* /*request*/, ::storage::StatusResponse* /*response*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
@@ -503,6 +591,26 @@ class StorageService final {
     }
     void RequestGetMetadata(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
       ::grpc::Service::RequestAsyncUnary(3, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_RecoverNode : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_RecoverNode() {
+      ::grpc::Service::MarkMethodRaw(4);
+    }
+    ~WithRawMethod_RecoverNode() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status RecoverNode(::grpc::ServerContext* /*context*/, const ::storage::NodeName* /*request*/, ::storage::StatusResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestRecoverNode(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(4, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -591,6 +699,28 @@ class StorageService final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     virtual ::grpc::ServerUnaryReactor* GetMetadata(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_RecoverNode : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_RecoverNode() {
+      ::grpc::Service::MarkMethodRawCallback(4,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->RecoverNode(context, request, response); }));
+    }
+    ~WithRawCallbackMethod_RecoverNode() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status RecoverNode(::grpc::ServerContext* /*context*/, const ::storage::NodeName* /*request*/, ::storage::StatusResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* RecoverNode(
       ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
   };
   template <class BaseClass>
@@ -701,9 +831,36 @@ class StorageService final {
     // replace default version of method with streamed unary
     virtual ::grpc::Status StreamedGetMetadata(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::storage::FileName,::storage::MetadataResponse>* server_unary_streamer) = 0;
   };
-  typedef WithStreamedUnaryMethod_UploadFile<WithStreamedUnaryMethod_DownloadFile<WithStreamedUnaryMethod_DeleteFile<WithStreamedUnaryMethod_GetMetadata<Service > > > > StreamedUnaryService;
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_RecoverNode : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_RecoverNode() {
+      ::grpc::Service::MarkMethodStreamed(4,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::storage::NodeName, ::storage::StatusResponse>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::storage::NodeName, ::storage::StatusResponse>* streamer) {
+                       return this->StreamedRecoverNode(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_RecoverNode() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status RecoverNode(::grpc::ServerContext* /*context*/, const ::storage::NodeName* /*request*/, ::storage::StatusResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedRecoverNode(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::storage::NodeName,::storage::StatusResponse>* server_unary_streamer) = 0;
+  };
+  typedef WithStreamedUnaryMethod_UploadFile<WithStreamedUnaryMethod_DownloadFile<WithStreamedUnaryMethod_DeleteFile<WithStreamedUnaryMethod_GetMetadata<WithStreamedUnaryMethod_RecoverNode<Service > > > > > StreamedUnaryService;
   typedef Service SplitStreamedService;
-  typedef WithStreamedUnaryMethod_UploadFile<WithStreamedUnaryMethod_DownloadFile<WithStreamedUnaryMethod_DeleteFile<WithStreamedUnaryMethod_GetMetadata<Service > > > > StreamedService;
+  typedef WithStreamedUnaryMethod_UploadFile<WithStreamedUnaryMethod_DownloadFile<WithStreamedUnaryMethod_DeleteFile<WithStreamedUnaryMethod_GetMetadata<WithStreamedUnaryMethod_RecoverNode<Service > > > > > StreamedService;
 };
 
 }  // namespace storage
