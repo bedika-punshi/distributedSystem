@@ -10,13 +10,14 @@ class StorageNode
 {
 private:
 
+    string nodeName;
     string nodePath;
 
     static mutex fileMutex;
 
 public:
 
-    StorageNode(string path);
+    StorageNode(string name, string path);
 
     string getName() const;
 

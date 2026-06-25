@@ -1,0 +1,66 @@
+services:
+  grpc_server:
+    build:
+      context: ./storage_node
+      dockerfile: Dockerfile
+    container_name: grpc_server
+    ports:
+      - "50051:50051"
+    environment:
+      - NODE1_PATH=/data/node1
+      - NODE2_PATH=/data/node2
+      - NODE3_PATH=/data/node3
+    volumes:
+      - node1_data:/data/node1
+      - node2_data:/data/node2
+      - node3_data:/data/node3
+    depends_on:
+      - node1
+      - node2
+      - node3
+
+  rest_api:
+    build:
+      context: .
+      dockerfile: rest_api/Dockerfile
+    container_name: rest_api
+    ports:
+      - "8080:8080"
+    depends_on:
+      - grpc_server
+
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    container_name: dashboard
+    ports:
+      - "3000:3000"
+    depends_on:
+      - rest_api
+
+  node1:
+    image: alpine:latest
+    container_name: node1
+    command: ["sh", "-c", "mkdir -p /data/node1 && tail -f /dev/null"]
+    volumes:
+      - node1_data:/data/node1
+
+  node2:
+    image: alpine:latest
+    container_name: node2
+    command: ["sh", "-c", "mkdir -p /data/node2 && tail -f /dev/null"]
+    volumes:
+      - node2_data:/data/node2
+
+  node3:
+    image: alpine:latest
+    container_name: node3
+    command: ["sh", "-c", "mkdir -p /data/node3 && tail -f /dev/null"]
+    volumes:
+      - node3_data:/data/node3
+
+volumes:
+  node1_data:
+  node2_data:
+  node3_data:

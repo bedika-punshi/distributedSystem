@@ -330,3 +330,17 @@ Status StorageServiceImpl::RecoverNode(
                       "Recovery failed");
     }
 }
+
+Status StorageServiceImpl::GetNodesStatus(
+    ServerContext* context,
+    const Empty* request,
+    NodesStatusResponse* response)
+{
+    response->set_success(true);
+    response->set_message("Node statuses retrieved successfully");
+    response->set_node1_alive(coordinator.isAlive("Node1"));
+    response->set_node2_alive(coordinator.isAlive("Node2"));
+    response->set_node3_alive(coordinator.isAlive("Node3"));
+
+    return Status::OK;
+}

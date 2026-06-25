@@ -67,10 +67,6 @@ int main()
             client.recoverNode(
                 filename);
         }
-        else if(operation == "STATS")
-        {
-            client.getStats();
-        }
         else if(operation == "EXIT")
         {
             break;

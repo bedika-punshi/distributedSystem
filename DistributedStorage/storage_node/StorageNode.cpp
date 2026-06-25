@@ -8,14 +8,14 @@ using namespace std;
 
 mutex StorageNode::fileMutex;
 
-StorageNode::StorageNode(string path)
+StorageNode::StorageNode(string name, string path)
+    : nodeName(name), nodePath(path)
 {
-    nodePath = path;
 }
 
 string StorageNode::getName() const
 {
-    return nodePath;
+    return nodeName;
 }
 
 void StorageNode::uploadFile(string filename,

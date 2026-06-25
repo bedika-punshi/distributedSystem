@@ -21,6 +21,9 @@ service StorageService
 
     rpc GetStats(Empty)
         returns (StatsResponse);
+
+    rpc GetNodesStatus(Empty)
+        returns (NodesStatusResponse);
 }
 
 message FileRequest
@@ -102,4 +105,13 @@ message StatsResponse
     int64 chunks_stored = 11;
 
     int64 total_bytes_stored = 12;
+}
+
+message NodesStatusResponse
+{
+    bool success = 1;
+    string message = 2;
+    bool node1_alive = 3;
+    bool node2_alive = 4;
+    bool node3_alive = 5;
 }

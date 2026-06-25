@@ -1,15 +1,31 @@
 #include "Coordinator.h"
 #include "StatsManager.h"
 #include <ctime>
+#include <filesystem>
 #include <iostream>
 
 using namespace std;
 
+static string getEnvOrDefault(const string& key,
+                              const string& defaultValue)
+{
+    const char* value = getenv(key.c_str());
+    return value ? string(value) : defaultValue;
+}
+
 Coordinator::Coordinator()
 {
-    nodes["Node1"] = new StorageNode("Node1");
-    nodes["Node2"] = new StorageNode("Node2");
-    nodes["Node3"] = new StorageNode("Node3");
+    string node1Path = getEnvOrDefault("NODE1_PATH", "Node1");
+    string node2Path = getEnvOrDefault("NODE2_PATH", "Node2");
+    string node3Path = getEnvOrDefault("NODE3_PATH", "Node3");
+
+    filesystem::create_directories(node1Path);
+    filesystem::create_directories(node2Path);
+    filesystem::create_directories(node3Path);
+
+    nodes["Node1"] = new StorageNode("Node1", node1Path);
+    nodes["Node2"] = new StorageNode("Node2", node2Path);
+    nodes["Node3"] = new StorageNode("Node3", node3Path);
 
     hashRing.addNode("Node1");
     hashRing.addNode("Node2");
@@ -235,6 +251,7 @@ vector<string> Coordinator::getAllFilenames()
 
 void Coordinator::recoverNode(string nodeName)
 {
+    heartbeatManager.markNodeUp(nodeName);
     cout << "\n" << nodeName << " recovered\n\n";
 
     cout << "Scanning metadata...\n\n";
