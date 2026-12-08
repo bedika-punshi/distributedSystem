@@ -15,9 +15,9 @@ static string getEnvOrDefault(const string& key,
 
 Coordinator::Coordinator()
 {
-    string node1Path = getEnvOrDefault("NODE1_PATH", "Node1");
-    string node2Path = getEnvOrDefault("NODE2_PATH", "Node2");
-    string node3Path = getEnvOrDefault("NODE3_PATH", "Node3");
+    node1Path = getEnvOrDefault("NODE1_PATH", "Node1");
+    node2Path = getEnvOrDefault("NODE2_PATH", "Node2");
+    node3Path = getEnvOrDefault("NODE3_PATH", "Node3");
 
     filesystem::create_directories(node1Path);
     filesystem::create_directories(node2Path);
@@ -30,19 +30,20 @@ Coordinator::Coordinator()
     hashRing.addNode("Node1");
     hashRing.addNode("Node2");
     hashRing.addNode("Node3");
-    heartbeatManager.markNodeDown("Node2");
 
-cout << "Node1 alive = "
-     << isAlive("Node1")
-     << endl;
+    resetCluster();
 
-cout << "Node2 alive = "
-     << isAlive("Node2")
-     << endl;
+    cout << "Node1 alive = "
+         << isAlive("Node1")
+         << endl;
 
-cout << "Node3 alive = "
-     << isAlive("Node3")
-     << endl;
+    cout << "Node2 alive = "
+         << isAlive("Node2")
+         << endl;
+
+    cout << "Node3 alive = "
+         << isAlive("Node3")
+         << endl;
 }
 StorageNode* Coordinator::getNode(string filename)
 {
@@ -346,4 +347,30 @@ void Coordinator::recoverNode(string nodeName)
     cout << "Recovery complete\n";
     cout << "Restored " << recoveredCount
          << " chunks\n";
+}
+
+void Coordinator::clearDirectory(const string& path)
+{
+    if (filesystem::exists(path))
+    {
+        for (const auto& entry : filesystem::directory_iterator(path))
+        {
+            filesystem::remove_all(entry.path());
+        }
+    }
+}
+
+void Coordinator::resetCluster()
+{
+    clearDirectory(node1Path);
+    clearDirectory(node2Path);
+    clearDirectory(node3Path);
+
+    metadataManager.clear();
+    getStatsManager().reset();
+
+    heartbeatManager.markNodeDown("Node2");
+    heartbeatManager.markNodeUp("Node1");
+    heartbeatManager.markNodeUp("Node3");
+    heartbeatManager.updatePreviousStatus();
 }

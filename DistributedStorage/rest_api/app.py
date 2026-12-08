@@ -104,5 +104,14 @@ def get_nodes():
         'Node3': response.node3_alive
     })
 
+@app.route('/cluster/reset', methods=['POST'])
+def reset_cluster():
+    response = client.ResetCluster(storage_pb2.Empty())
+    status_code = 200 if response.success else 500
+    return jsonify({
+        'success': response.success,
+        'message': response.message
+    }), status_code
+
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=8080)

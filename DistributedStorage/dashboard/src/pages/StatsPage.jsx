@@ -20,6 +20,23 @@ export default function StatsPage() {
     }
   };
 
+  const handleResetCluster = async () => {
+    if (!window.confirm("Are you sure you want to reset the cluster? This will delete all files and reset all statistics.")) {
+      return;
+    }
+    setLoading(true);
+    try {
+      await api.resetCluster();
+      await fetchStats(false);
+      alert("Cluster has been successfully reset!");
+    } catch (err) {
+      console.error(err);
+      alert(err.message || "Failed to reset cluster.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchStats(true);
     // Poll stats every 3 seconds
@@ -50,9 +67,14 @@ export default function StatsPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
-      <div>
-        <h1 className="header-title">Cluster Overview</h1>
-        <p className="header-subtitle">Real-time status and telemetry of the distributed blob storage cluster.</p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div>
+          <h1 className="header-title">Cluster Overview</h1>
+          <p className="header-subtitle">Real-time status and telemetry of the distributed blob storage cluster.</p>
+        </div>
+        <button className="btn btn-danger" onClick={handleResetCluster}>
+          Reset Cluster
+        </button>
       </div>
 
       {error && (

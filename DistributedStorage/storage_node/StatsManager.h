@@ -35,6 +35,7 @@ public:
     void decrementChunksStored(int64_t count = 1);
     void addBytesStored(int64_t bytes);
     void subtractBytesStored(int64_t bytes);
+    void reset();
 
     int64_t getTotalUploads();
     int64_t getTotalDownloads();

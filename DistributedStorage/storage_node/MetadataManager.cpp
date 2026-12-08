@@ -40,3 +40,8 @@ vector<string> MetadataManager::getAllFilenames()
 
     return filenames;
 }
+
+void MetadataManager::clear()
+{
+    metadataTable.clear();
+}

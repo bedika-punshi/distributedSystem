@@ -164,6 +164,21 @@ int64_t StatsManager::getTotalBytesStored()
     return totalBytesStored;
 }
 
+void StatsManager::reset()
+{
+    std::lock_guard<std::mutex> lock(mutex);
+    totalUploads = 0;
+    totalDownloads = 0;
+    totalDeletes = 0;
+    cacheHits = 0;
+    cacheMisses = 0;
+    nodeFailures = 0;
+    nodeRecoveries = 0;
+    filesStored = 0;
+    chunksStored = 0;
+    totalBytesStored = 0;
+}
+
 StatsManager& getStatsManager()
 {
     static StatsManager instance;

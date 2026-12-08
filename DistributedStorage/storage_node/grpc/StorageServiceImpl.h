@@ -58,6 +58,10 @@ public:
                           const Empty* request,
                           NodesStatusResponse* response) override;
 
+    Status ResetCluster(ServerContext* context,
+                        const Empty* request,
+                        StatusResponse* response) override;
+
 private:
     Coordinator coordinator;
     LRUCache cache{5};

@@ -27,6 +27,8 @@ public:
 
     void put(string key,
              string value);
+
+    void clear();
 };
 
 #endif

@@ -24,6 +24,9 @@ service StorageService
 
     rpc GetNodesStatus(Empty)
         returns (NodesStatusResponse);
+
+    rpc ResetCluster(Empty)
+        returns (StatusResponse);
 }
 
 message FileRequest

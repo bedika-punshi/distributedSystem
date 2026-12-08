@@ -21,6 +21,12 @@ private:
     unordered_map<string,
                   StorageNode*> nodes;
 
+    string node1Path;
+    string node2Path;
+    string node3Path;
+
+    void clearDirectory(const string& path);
+
 public:
 
     Coordinator();
@@ -54,6 +60,8 @@ public:
 
     void recoverNode(
     string nodeName);
+
+    void resetCluster();
 
     vector<string> getAllFilenames();
 };

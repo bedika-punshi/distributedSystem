@@ -344,3 +344,28 @@ Status StorageServiceImpl::GetNodesStatus(
 
     return Status::OK;
 }
+
+Status StorageServiceImpl::ResetCluster(
+    ServerContext* context,
+    const Empty* request,
+    StatusResponse* response)
+{
+    try
+    {
+        coordinator.resetCluster();
+        cache.clear();
+
+        response->set_success(true);
+        response->set_message("Cluster reset successfully");
+
+        return Status::OK;
+    }
+    catch(const exception& e)
+    {
+        response->set_success(false);
+        response->set_message("Cluster reset failed: " + string(e.what()));
+
+        return Status(grpc::StatusCode::INTERNAL,
+                      "Cluster reset failed");
+    }
+}

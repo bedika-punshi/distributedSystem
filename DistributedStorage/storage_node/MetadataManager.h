@@ -45,6 +45,8 @@ public:
     void removeMetadata(
         string filename);
 
+    void clear();
+
     vector<string> getAllFilenames();
 };
 

@@ -47,3 +47,9 @@ void LRUCache::put(string key,
         cacheList.pop_back();
     }
 }
+
+void LRUCache::clear()
+{
+    cacheList.clear();
+    cacheMap.clear();
+}
