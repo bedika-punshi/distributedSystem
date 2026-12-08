@@ -45,7 +45,7 @@ target_link_libraries(blob_proto PUBLIC PkgConfig::GRPC PkgConfig::PROTOBUF Thre
 
 add_library(blob_core STATIC
   ChecksumManager.cpp Coordinator.cpp HashRing.cpp HeartbeatManager.cpp
-  LRUCache.cpp MetadataManager.cpp StatsManager.cpp StorageNode.cpp)
+  LRUCache.cpp MetadataManager.cpp Murmur3.cpp StatsManager.cpp StorageNode.cpp)
 target_include_directories(blob_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(blob_core PUBLIC Threads::Threads)
 
@@ -54,3 +54,17 @@ target_link_libraries(grpc_server PRIVATE blob_core blob_proto)
 
 add_executable(grpc_client_app grpc_client_main.cpp grpc_client/StorageClient.cpp)
 target_link_libraries(grpc_client_app PRIVATE blob_core blob_proto)
+
+# ---- tests ----
+option(BUILD_TESTS "Build unit tests" ON)
+find_package(GTest QUIET)
+if(BUILD_TESTS AND GTest_FOUND)
+  enable_testing()
+  include(GoogleTest)
+  add_executable(unit_tests
+    tests/hash_ring_test.cpp)
+  target_link_libraries(unit_tests PRIVATE blob_core GTest::gtest_main)
+  gtest_discover_tests(unit_tests DISCOVERY_MODE PRE_TEST)
+elseif(BUILD_TESTS)
+  message(WARNING "GoogleTest not found: tests will not be built")
+endif()
