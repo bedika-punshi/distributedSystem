@@ -1,54 +1,50 @@
 #ifndef STATS_MANAGER_H
 #define STATS_MANAGER_H
 
+#include <atomic>
 #include <cstdint>
-#include <mutex>
 
-class StatsManager
+// Event counters since start (or the last cluster reset). They are independent
+// atomics, so recording an event never takes a lock. Totals that describe
+// stored data (files, chunks, bytes) are not counted here: they are derived
+// from the metadata store so they cannot drift and survive restarts.
+struct StatsManager
 {
-private:
-    std::mutex mutex;
-    int64_t totalUploads;
-    int64_t totalDownloads;
-    int64_t totalDeletes;
-    int64_t cacheHits;
-    int64_t cacheMisses;
-    int64_t nodeFailures;
-    int64_t nodeRecoveries;
-    int64_t filesStored;
-    int64_t chunksStored;
-    int64_t totalBytesStored;
+    using Counter = std::atomic<int64_t>;
 
-public:
-    StatsManager();
+    Counter uploads{0};
+    Counter downloads{0};
+    Counter deletes{0};
+    Counter cacheHits{0};
+    Counter cacheMisses{0};
+    Counter nodeFailures{0};
+    Counter nodeRecoveries{0};
+    Counter chunksRecovered{0};
+    Counter chunksRebalanced{0};
+    Counter corruptionsDetected{0};
+    Counter corruptionsRepaired{0};
+    Counter orphansRemoved{0};
+    Counter replicaFallbacks{0};
+    Counter scrubRuns{0};
 
-    void incrementUploads();
-    void incrementDownloads();
-    void incrementDeletes();
-    void incrementCacheHit();
-    void incrementCacheMiss();
-    void incrementNodeFailures();
-    void incrementNodeRecoveries();
-    void incrementFilesStored(int64_t count = 1);
-    void decrementFilesStored(int64_t count = 1);
-    void incrementChunksStored(int64_t count = 1);
-    void decrementChunksStored(int64_t count = 1);
-    void addBytesStored(int64_t bytes);
-    void subtractBytesStored(int64_t bytes);
-    void reset();
+    double cacheHitRate() const
+    {
+        const double hits = static_cast<double>(cacheHits.load());
+        const double total = hits + static_cast<double>(cacheMisses.load());
+        return total > 0 ? hits / total : 0.0;
+    }
 
-    int64_t getTotalUploads();
-    int64_t getTotalDownloads();
-    int64_t getTotalDeletes();
-    int64_t getCacheHits();
-    int64_t getCacheMisses();
-    int64_t getNodeFailures();
-    int64_t getNodeRecoveries();
-    int64_t getFilesStored();
-    int64_t getChunksStored();
-    int64_t getTotalBytesStored();
+    void reset()
+    {
+        for(Counter* c : {&uploads, &downloads, &deletes, &cacheHits,
+                          &cacheMisses, &nodeFailures, &nodeRecoveries,
+                          &chunksRecovered, &chunksRebalanced,
+                          &corruptionsDetected, &corruptionsRepaired,
+                          &orphansRemoved, &replicaFallbacks, &scrubRuns})
+        {
+            c->store(0);
+        }
+    }
 };
-
-StatsManager& getStatsManager();
 
 #endif

@@ -1,71 +1,47 @@
 #ifndef STORAGE_SERVICE_IMPL_H
 #define STORAGE_SERVICE_IMPL_H
 
-#include <grpcpp/grpcpp.h>
-
+#include "../Coordinator.h"
+#include "../Security.h"
 #include "storage.grpc.pb.h"
 
-#include "../Coordinator.h"
-#include "../LRUCache.h"
-#include "../ChecksumManager.h"
+#include <functional>
 
-using grpc::ServerContext;
-using grpc::Status;
-
-using storage::StorageService;
-using storage::FileRequest;
-using storage::FileName;
-using storage::FileResponse;
-using storage::StatusResponse;
-using storage::MetadataResponse;
-using storage::NodeName;
-using storage::Empty;
-using storage::StatsResponse;
-using storage::NodesStatusResponse;
-
-class StorageServiceImpl final :
-    public StorageService::Service
+// Client-facing gRPC API: authentication, message conversion, error mapping.
+class StorageServiceImpl final : public storage::StorageService::Service
 {
 public:
+    StorageServiceImpl(Coordinator& coordinator, std::string token)
+        : coordinator(coordinator), auth(std::move(token)) {}
 
-    StorageServiceImpl();
+    template <typename T> using Reader = grpc::ServerReader<T>;
+    template <typename T> using Writer = grpc::ServerWriter<T>;
+    using Context = grpc::ServerContext;
+    using Status = grpc::Status;
 
-    Status UploadFile(ServerContext* context,
-                      const FileRequest* request,
-                      StatusResponse* response) override;
+    // Unary transfers must fit into one default-sized gRPC message (4 MiB).
+    static constexpr int64_t kMaxUnaryBytes = (4 << 20) - (16 << 10);
 
-    Status DownloadFile(ServerContext* context,
-                        const FileName* request,
-                        FileResponse* response) override;
-
-    Status DeleteFile(ServerContext* context,
-                      const FileName* request,
-                      StatusResponse* response) override;
-
-    Status GetMetadata(ServerContext* context,
-                       const FileName* request,
-                       MetadataResponse* response) override;
-
-    Status RecoverNode(ServerContext* context,
-                       const NodeName* request,
-                       StatusResponse* response) override;
-
-    Status GetStats(ServerContext* context,
-                    const Empty* request,
-                    StatsResponse* response) override;
-
-    Status GetNodesStatus(ServerContext* context,
-                          const Empty* request,
-                          NodesStatusResponse* response) override;
-
-    Status ResetCluster(ServerContext* context,
-                        const Empty* request,
-                        StatusResponse* response) override;
+    Status UploadFile(Context*, const storage::FileRequest*, storage::StatusResponse*) override;
+    Status DownloadFile(Context*, const storage::FileName*, storage::FileResponse*) override;
+    Status UploadFileStream(Context*, Reader<storage::UploadPart>*, storage::StatusResponse*) override;
+    Status DownloadFileStream(Context*, const storage::FileName*, Writer<storage::DownloadPart>*) override;
+    Status DeleteFile(Context*, const storage::FileName*, storage::StatusResponse*) override;
+    Status GetMetadata(Context*, const storage::FileName*, storage::MetadataResponse*) override;
+    Status GetStats(Context*, const storage::Empty*, storage::StatsResponse*) override;
+    Status GetNodesStatus(Context*, const storage::Empty*, storage::NodesStatusResponse*) override;
+    Status RecoverNode(Context*, const storage::NodeName*, storage::StatusResponse*) override;
+    Status ResetCluster(Context*, const storage::Empty*, storage::StatusResponse*) override;
+    Status AddNode(Context*, const storage::NodeAddress*, storage::StatusResponse*) override;
+    Status RemoveNode(Context*, const storage::NodeName*, storage::StatusResponse*) override;
+    Status RunScrub(Context*, const storage::Empty*, storage::RepairResponse*) override;
 
 private:
-    Coordinator coordinator;
-    LRUCache cache{5};
-    ChecksumManager checksumManager;
+    Coordinator& coordinator;
+    const TokenAuth auth;
+
+    // Checks the token, runs the handler, turns exceptions into a status.
+    Status handle(const Context* context, const std::function<void()>& body) const;
 };
 
 #endif

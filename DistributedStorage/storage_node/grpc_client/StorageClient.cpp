@@ -1,206 +1,157 @@
-#include "../grpc_client/StorageClient.h"
+#include "StorageClient.h"
 
-#include <iostream>
+#include "../ChecksumManager.h"
+#include "../Config.h"
+#include "../Security.h"
 
 using namespace std;
+using grpc::ClientContext;
+using grpc::Status;
+using grpc::StatusCode;
 
-StorageClient::StorageClient(
-    shared_ptr<Channel> channel)
+StorageClient StorageClient::fromEnv()
 {
-    stub_ =
-        StorageService::NewStub(channel);
+    return StorageClient(createAuthenticatedChannel(
+        envString("COORDINATOR_ADDRESS", "localhost:50051"), envString("AUTH_TOKEN", "")));
 }
 
-void StorageClient::uploadFile(
-    string filename,
-    string content)
+Status StorageClient::uploadFile(const string& name, const string& content)
 {
-    FileRequest request;
-
-    request.set_filename(filename);
+    storage::FileRequest request;
+    request.set_filename(name);
     request.set_content(content);
-
-    StatusResponse response;
-
+    storage::StatusResponse response;
     ClientContext context;
-
-    Status status =
-        stub_->UploadFile(
-            &context,
-            request,
-            &response);
-
-    if(status.ok())
-    {
-        cout << response.message()
-             << endl;
-    }
+    return stub->UploadFile(&context, request, &response);
 }
 
-void StorageClient::getMetadata(
-    string filename)
+Status StorageClient::downloadFile(const string& name, string& content)
 {
-    FileName request;
-    request.set_filename(filename);
-
-    MetadataResponse response;
+    storage::FileName request;
+    request.set_filename(name);
+    storage::FileResponse response;
     ClientContext context;
+    const Status status = stub->DownloadFile(&context, request, &response);
+    content = std::move(*response.mutable_content());
+    return status;
+}
 
-    Status status =
-        stub_->GetMetadata(
-            &context,
-            request,
-            &response);
-
-    if(status.ok())
+Status StorageClient::uploadStream(const string& name, const Source& source)
+{
+    ClientContext context;
+    storage::StatusResponse response;
+    auto writer = stub->UploadFileStream(&context, &response);
+    ChecksumManager::Stream hash;
+    storage::UploadPart part;
+    part.mutable_header()->set_filename(name);
+    bool open = writer->Write(part);
+    for(string piece; open && !(piece = source()).empty();)
     {
-        if(response.success())
+        hash.update(piece);
+        part.set_data(std::move(piece));
+        open = writer->Write(part);
+    }
+    if(open)
+    {
+        part.mutable_trailer()->set_sha256(hash.finish());
+        writer->Write(part);
+    }
+    writer->WritesDone();
+    return writer->Finish();
+}
+
+Status StorageClient::downloadStream(const string& name, const Sink& sink)
+{
+    storage::FileName request;
+    request.set_filename(name);
+    ClientContext context;
+    auto reader = stub->DownloadFileStream(&context, request);
+    ChecksumManager::Stream hash;
+    storage::DownloadPart part;
+    string expected;
+    while(reader->Read(&part))
+    {
+        if(part.has_header())
         {
-            cout << "----- METADATA -----" << endl;
-            cout << "Filename: " << response.filename() << endl;
-            cout << "Size: " << response.size() << " bytes" << endl;
-            cout << "Checksum: " << response.checksum() << endl;
-            cout << "Timestamp: " << response.timestamp() << endl;
-            cout << "Chunk count: " << response.chunk_count() << endl;
-            cout << "Chunk IDs: ";
-            for(const auto& chunkId : response.chunk_ids())
-            {
-                cout << chunkId << " ";
-            }
-            cout << endl;
-            cout << "Replicas: ";
-            for(const auto& replica : response.replicas())
-            {
-                cout << replica << " ";
-            }
-            cout << endl;
+            expected = part.header().sha256();
+            continue;
         }
-        else
-        {
-            cout << response.message() << endl;
-        }
+        hash.update(part.data());
+        sink(part.data());
     }
+    const Status status = reader->Finish();
+    if(status.ok() && hash.finish() != expected)
+    {
+        return {StatusCode::DATA_LOSS, "SHA-256 mismatch"};
+    }
+    return status;
 }
 
-void StorageClient::downloadFile(
-    string filename)
+Status StorageClient::deleteFile(const string& name)
 {
-    FileName request;
-
-    request.set_filename(filename);
-
-    FileResponse response;
-
+    storage::FileName request;
+    request.set_filename(name);
+    storage::StatusResponse response;
     ClientContext context;
-
-    Status status =
-        stub_->DownloadFile(
-            &context,
-            request,
-            &response);
-
-    if(status.ok())
-    {
-        cout << response.content()
-             << endl;
-    }
+    return stub->DeleteFile(&context, request, &response);
 }
 
-void StorageClient::deleteFile(
-    string filename)
+Status StorageClient::getMetadata(const string& name, storage::MetadataResponse& out)
 {
-    FileName request;
-
-    request.set_filename(filename);
-
-    StatusResponse response;
-
+    storage::FileName request;
+    request.set_filename(name);
     ClientContext context;
-
-    Status status =
-        stub_->DeleteFile(
-            &context,
-            request,
-            &response);
-
-    if(status.ok())
-    {
-        cout << response.message()
-             << endl;
-    }
+    return stub->GetMetadata(&context, request, &out);
 }
 
-void StorageClient::recoverNode(
-    string nodeName)
+Status StorageClient::getStats(storage::StatsResponse& out)
 {
-    NodeName request;
-
-    request.set_node_name(nodeName);
-
-    StatusResponse response;
-
     ClientContext context;
-
-    Status status =
-        stub_->RecoverNode(
-            &context,
-            request,
-            &response);
-
-    if(status.ok())
-    {
-        cout << response.message()
-             << endl;
-    }
-    else
-    {
-        cout << "Recovery failed: "
-             << status.error_message()
-             << endl;
-    }
+    return stub->GetStats(&context, {}, &out);
 }
 
-void StorageClient::getStats()
+Status StorageClient::getNodes(storage::NodesStatusResponse& out)
 {
-    Empty request;
-    StatsResponse response;
     ClientContext context;
+    return stub->GetNodesStatus(&context, {}, &out);
+}
 
-    Status status =
-        stub_->GetStats(
-            &context,
-            request,
-            &response);
+Status StorageClient::recoverNode(const string& node, storage::StatusResponse& out)
+{
+    storage::NodeName request;
+    request.set_node_name(node);
+    ClientContext context;
+    return stub->RecoverNode(&context, request, &out);
+}
 
-    if(status.ok())
-    {
-        if(response.success())
-        {
-            cout << "----- CLUSTER STATS -----" << endl;
-            cout << "Uploads: " << response.uploads() << endl;
-            cout << "Downloads: " << response.downloads() << endl;
-            cout << "Deletes: " << response.deletes() << endl;
-            cout << endl;
-            cout << "Cache Hits: " << response.cache_hits() << endl;
-            cout << "Cache Misses: " << response.cache_misses() << endl;
-            cout << endl;
-            cout << "Node Failures: " << response.node_failures() << endl;
-            cout << "Node Recoveries: " << response.node_recoveries() << endl;
-            cout << endl;
-            cout << "Files Stored: " << response.files_stored() << endl;
-            cout << "Chunks Stored: " << response.chunks_stored() << endl;
-            cout << endl;
-            cout << "Total Storage Used: " << response.total_bytes_stored() << " bytes" << endl;
-        }
-        else
-        {
-            cout << response.message() << endl;
-        }
-    }
-    else
-    {
-        cout << "Stats request failed: "
-             << status.error_message()
-             << endl;
-    }
+Status StorageClient::addNode(const string& node, const string& address)
+{
+    storage::NodeAddress request;
+    request.set_node_name(node);
+    request.set_address(address);
+    storage::StatusResponse response;
+    ClientContext context;
+    return stub->AddNode(&context, request, &response);
+}
+
+Status StorageClient::removeNode(const string& node)
+{
+    storage::NodeName request;
+    request.set_node_name(node);
+    storage::StatusResponse response;
+    ClientContext context;
+    return stub->RemoveNode(&context, request, &response);
+}
+
+Status StorageClient::scrub(storage::RepairResponse& out)
+{
+    ClientContext context;
+    return stub->RunScrub(&context, {}, &out);
+}
+
+Status StorageClient::resetCluster()
+{
+    storage::StatusResponse response;
+    ClientContext context;
+    return stub->ResetCluster(&context, {}, &response);
 }

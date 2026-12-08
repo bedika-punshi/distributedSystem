@@ -2,54 +2,74 @@
 
 using namespace std;
 
-LRUCache::LRUCache(int size)
+LRUCache::LRUCache(size_t capacityBytes) : capacityBytes(capacityBytes) {}
+
+LRUCache::Value LRUCache::get(const string& key)
 {
-    capacity = size;
+    lock_guard lock(mutex);
+    auto it = index.find(key);
+    if(it == index.end())
+    {
+        return nullptr;
+    }
+    order.splice(order.begin(), order, it->second);
+    return it->second->second;
 }
 
-bool LRUCache::get(string key,
-                   string &value)
+void LRUCache::put(const string& key, Value value)
 {
-    if(cacheMap.find(key) == cacheMap.end())
+    lock_guard lock(mutex);
+    eraseLocked(key);
+    if(!value || value->size() > capacityBytes)
     {
-        return false;
+        return;
     }
+    usedBytes += value->size();
+    order.emplace_front(key, std::move(value));
+    index[key] = order.begin();
 
-    auto it = cacheMap[key];
-
-    value = it->second;
-
-    cacheList.splice(cacheList.begin(),
-                     cacheList,
-                     it);
-
-    return true;
+    while(usedBytes > capacityBytes)
+    {
+        // Copy: eraseLocked destroys the list node that holds the key.
+        const string victim = order.back().first;
+        eraseLocked(victim);
+    }
 }
 
-void LRUCache::put(string key,
-                   string value)
+void LRUCache::erase(const string& key)
 {
-    if(cacheMap.find(key) != cacheMap.end())
-    {
-        cacheList.erase(cacheMap[key]);
-    }
-
-    cacheList.push_front({key,value});
-
-    cacheMap[key] = cacheList.begin();
-
-    if(cacheList.size() > capacity)
-    {
-        auto last = cacheList.back();
-
-        cacheMap.erase(last.first);
-
-        cacheList.pop_back();
-    }
+    lock_guard lock(mutex);
+    eraseLocked(key);
 }
 
 void LRUCache::clear()
 {
-    cacheList.clear();
-    cacheMap.clear();
+    lock_guard lock(mutex);
+    index.clear();
+    order.clear();
+    usedBytes = 0;
+}
+
+size_t LRUCache::bytes() const
+{
+    lock_guard lock(mutex);
+    return usedBytes;
+}
+
+size_t LRUCache::entries() const
+{
+    lock_guard lock(mutex);
+    return order.size();
+}
+
+void LRUCache::eraseLocked(const string& key)
+{
+    auto it = index.find(key);
+    if(it == index.end())
+    {
+        return;
+    }
+    usedBytes -= it->second->second->size();
+    order.erase(it->second);
+    index.erase(it);
 }

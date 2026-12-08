@@ -1,53 +1,47 @@
 #ifndef STORAGE_CLIENT_H
 #define STORAGE_CLIENT_H
 
-#include <memory>
-#include <grpcpp/grpcpp.h>
-
 #include "storage.grpc.pb.h"
 
-using grpc::Channel;
-using grpc::ClientContext;
-using grpc::Status;
+#include <grpcpp/grpcpp.h>
 
-using storage::StorageService;
-using storage::FileRequest;
-using storage::FileName;
-using storage::FileResponse;
-using storage::StatusResponse;
-using storage::MetadataResponse;
-using storage::NodeName;
-using storage::Empty;
-using storage::StatsResponse;
+#include <functional>
+#include <memory>
+#include <string>
 
+// Thin client for the coordinator. Every call returns the gRPC status.
 class StorageClient
 {
-private:
-
-    std::unique_ptr<StorageService::Stub> stub_;
-
 public:
+    explicit StorageClient(std::shared_ptr<grpc::Channel> channel)
+        : stub(storage::StorageService::NewStub(channel)) {}
 
-    StorageClient(
-        std::shared_ptr<Channel> channel);
+    // Address, token and TLS settings from COORDINATOR_ADDRESS, AUTH_TOKEN and
+    // TLS_*.
+    static StorageClient fromEnv();
 
-    void uploadFile(
-        std::string filename,
-        std::string content);
+    // Returns the next piece of the file; an empty string ends it.
+    using Source = std::function<std::string()>;
+    using Sink = std::function<void(const std::string& piece)>;
 
-    void downloadFile(
-        std::string filename);
+    grpc::Status uploadFile(const std::string& name, const std::string& content);
+    grpc::Status downloadFile(const std::string& name, std::string& content);
+    grpc::Status uploadStream(const std::string& name, const Source& source);
+    // Verifies the SHA-256 of what it received; DATA_LOSS if it does not match.
+    grpc::Status downloadStream(const std::string& name, const Sink& sink);
 
-    void deleteFile(
-        std::string filename);
+    grpc::Status deleteFile(const std::string& name);
+    grpc::Status getMetadata(const std::string& name, storage::MetadataResponse& out);
+    grpc::Status getStats(storage::StatsResponse& out);
+    grpc::Status getNodes(storage::NodesStatusResponse& out);
+    grpc::Status recoverNode(const std::string& node, storage::StatusResponse& out);
+    grpc::Status addNode(const std::string& node, const std::string& address);
+    grpc::Status removeNode(const std::string& node);
+    grpc::Status scrub(storage::RepairResponse& out);
+    grpc::Status resetCluster();
 
-    void getMetadata(
-        std::string filename);
-
-    void recoverNode(
-        std::string nodeName);
-
-    void getStats();
+private:
+    std::unique_ptr<storage::StorageService::Stub> stub;
 };
 
 #endif

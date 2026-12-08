@@ -27,7 +27,7 @@ set(GEN_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated)
 file(MAKE_DIRECTORY ${GEN_DIR})
 set(PROTO_DIR ${CMAKE_CURRENT_SOURCE_DIR}/proto)
 set(GEN_SRCS)
-foreach(name storage)
+foreach(name storage node)
   set(outs ${GEN_DIR}/${name}.pb.cc ${GEN_DIR}/${name}.pb.h
            ${GEN_DIR}/${name}.grpc.pb.cc ${GEN_DIR}/${name}.grpc.pb.h)
   add_custom_command(
@@ -43,17 +43,29 @@ add_library(blob_proto STATIC ${GEN_SRCS})
 target_include_directories(blob_proto SYSTEM PUBLIC ${GEN_DIR})
 target_link_libraries(blob_proto PUBLIC PkgConfig::GRPC PkgConfig::PROTOBUF Threads::Threads)
 
+# Everything that does not need gRPC
+find_package(OpenSSL REQUIRED)
+find_package(SQLite3 REQUIRED)
 add_library(blob_core STATIC
-  ChecksumManager.cpp Coordinator.cpp HashRing.cpp HeartbeatManager.cpp
-  LRUCache.cpp MetadataManager.cpp Murmur3.cpp StatsManager.cpp StorageNode.cpp)
+  ChecksumManager.cpp Config.cpp Coordinator.cpp FilenameValidator.cpp
+  HashRing.cpp HeartbeatManager.cpp LRUCache.cpp MetadataManager.cpp
+  Murmur3.cpp StorageNode.cpp)
 target_include_directories(blob_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(blob_core PUBLIC Threads::Threads)
+target_compile_options(blob_core PUBLIC -Wall -Wextra)
+target_link_libraries(blob_core PUBLIC OpenSSL::Crypto SQLite::SQLite3 Threads::Threads)
 
-add_executable(grpc_server grpc_server.cpp grpc/StorageServiceImpl.cpp)
-target_link_libraries(grpc_server PRIVATE blob_core blob_proto)
+add_library(blob_grpc STATIC
+  Security.cpp grpc/GrpcNodeClient.cpp grpc/NodeServiceImpl.cpp
+  grpc/StorageServiceImpl.cpp grpc_client/StorageClient.cpp)
+target_link_libraries(blob_grpc PUBLIC blob_core blob_proto)
 
-add_executable(grpc_client_app grpc_client_main.cpp grpc_client/StorageClient.cpp)
-target_link_libraries(grpc_client_app PRIVATE blob_core blob_proto)
+add_executable(grpc_server grpc_server.cpp)      # coordinator
+add_executable(node_server node_server.cpp)      # storage node
+add_executable(grpc_client_app grpc_client_main.cpp)
+add_executable(bench_client bench_client.cpp)
+foreach(target grpc_server node_server grpc_client_app bench_client)
+  target_link_libraries(${target} PRIVATE blob_grpc)
+endforeach()
 
 # ---- tests ----
 option(BUILD_TESTS "Build unit tests" ON)
@@ -62,9 +74,13 @@ if(BUILD_TESTS AND GTest_FOUND)
   enable_testing()
   include(GoogleTest)
   add_executable(unit_tests
-    tests/hash_ring_test.cpp)
+    tests/components_test.cpp tests/coordinator_test.cpp tests/hash_ring_test.cpp
+    tests/heartbeat_test.cpp tests/metadata_test.cpp)
   target_link_libraries(unit_tests PRIVATE blob_core GTest::gtest_main)
+  add_executable(grpc_tests tests/grpc_test.cpp)
+  target_link_libraries(grpc_tests PRIVATE blob_grpc GTest::gtest_main)
   gtest_discover_tests(unit_tests DISCOVERY_MODE PRE_TEST)
+  gtest_discover_tests(grpc_tests DISCOVERY_MODE PRE_TEST)
 elseif(BUILD_TESTS)
   message(WARNING "GoogleTest not found: tests will not be built")
 endif()

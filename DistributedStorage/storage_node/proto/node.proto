@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package storage;
+
+// Served by every storage node process; called only by the coordinator.
+service NodeService
+{
+    // Stores a chunk after verifying its SHA-256. Idempotent.
+    rpc PutChunk(PutChunkRequest) returns (PutChunkResponse);
+
+    rpc GetChunk(ChunkRequest) returns (GetChunkResponse);
+
+    // Idempotent: deleting a missing chunk succeeds.
+    rpc DeleteChunk(ChunkRequest) returns (DeleteChunkResponse);
+
+    // Re-reads the chunk from disk and returns its actual SHA-256.
+    rpc VerifyChunk(ChunkRequest) returns (VerifyChunkResponse);
+
+    rpc ListChunks(ListChunksRequest) returns (stream ListChunksResponse);
+
+    rpc Ping(PingRequest) returns (PingResponse);
+}
+
+message PutChunkRequest
+{
+    string chunk_id = 1;
+    bytes data = 2;
+    string sha256 = 3;
+}
+
+message PutChunkResponse {}
+
+message ChunkRequest
+{
+    string chunk_id = 1;
+}
+
+message GetChunkResponse
+{
+    bytes data = 1;
+}
+
+message DeleteChunkResponse
+{
+    bool existed = 1;
+}
+
+message VerifyChunkResponse
+{
+    string sha256 = 1;
+    int64 size = 2;
+}
+
+message ListChunksRequest {}
+
+message ChunkEntry
+{
+    string chunk_id = 1;
+    int64 size = 2;
+    int64 age_seconds = 3;
+}
+
+message ListChunksResponse
+{
+    repeated ChunkEntry chunks = 1;
+}
+
+message PingRequest {}
+
+message PingResponse
+{
+    string node_name = 1;
+    // Changes whenever the node process restarts.
+    string instance_id = 2;
+}
