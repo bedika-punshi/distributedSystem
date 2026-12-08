@@ -103,11 +103,11 @@ export default function MetadataPage() {
                     <td style={{ fontFamily: 'var(--mono)', fontWeight: '600' }}>{formatBytes(metadata.size)} ({metadata.size} bytes)</td>
                   </tr>
                   <tr>
-                    <td style={{ color: 'var(--text-secondary)' }}>MD5 Checksum</td>
+                    <td style={{ color: 'var(--text-secondary)' }}>SHA-256</td>
                     <td style={{ fontFamily: 'var(--mono)', color: 'var(--accent-cyan)' }}>{metadata.checksum}</td>
                   </tr>
                   <tr>
-                    <td style={{ color: 'var(--text-secondary)' }}>Replicated Timestamp</td>
+                    <td style={{ color: 'var(--text-secondary)' }}>Uploaded (UTC)</td>
                     <td>{metadata.timestamp}</td>
                   </tr>
                   <tr>
@@ -118,17 +118,9 @@ export default function MetadataPage() {
                     <td style={{ color: 'var(--text-secondary)' }}>Replica Nodes</td>
                     <td>
                       <div className="replica-badge-container">
-                        {['Node1', 'Node2', 'Node3'].map(node => {
-                          const isActive = metadata.replicas.includes(node);
-                          return (
-                            <span 
-                              key={node} 
-                              className={`replica-badge ${isActive ? 'active' : ''}`}
-                            >
-                              {node} {isActive ? '●' : '○'}
-                            </span>
-                          );
-                        })}
+                        {metadata.replicas.map(node => (
+                          <span key={node} className="replica-badge active">{node} ●</span>
+                        ))}
                       </div>
                     </td>
                   </tr>
@@ -151,20 +143,20 @@ export default function MetadataPage() {
                 <thead>
                   <tr>
                     <th>Chunk Identifier</th>
-                    <th style={{ textAlign: 'center' }}>Node1</th>
-                    <th style={{ textAlign: 'center' }}>Node2</th>
-                    <th style={{ textAlign: 'center' }}>Node3</th>
+                    {metadata.replicas.map(node => (
+                      <th key={node} style={{ textAlign: 'center' }}>{node}</th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {metadata.chunk_ids.map((chunkId, index) => (
+                  {metadata.chunk_details.map(({ id: chunkId, nodes }, index) => (
                     <tr key={chunkId}>
                       <td style={{ fontFamily: 'var(--mono)', fontSize: '13px' }}>
                         <span style={{ color: 'var(--accent-blue)', marginRight: '8px' }}>[{index}]</span>
                         {chunkId}
                       </td>
-                      {['Node1', 'Node2', 'Node3'].map(node => {
-                        const isReplicated = metadata.replicas.includes(node);
+                      {metadata.replicas.map(node => {
+                        const isReplicated = nodes.includes(node);
                         return (
                           <td key={node} style={{ textAlign: 'center' }}>
                             {isReplicated ? (

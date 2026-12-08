@@ -2,15 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { api } from '../services/api';
 
 export default function RecoveryPage() {
-  const [selectedNode, setSelectedNode] = useState('Node1');
+  const [selectedNode, setSelectedNode] = useState('');
   const [recovering, setRecovering] = useState(false);
   const [result, setResult] = useState(null); // { success: boolean, message: string }
-  const [nodeStatus, setNodeStatus] = useState({ Node1: true, Node2: true, Node3: true });
+  const [nodes, setNodes] = useState([]);
 
   const fetchNodeStatus = async () => {
     try {
-      const status = await api.getNodes();
-      setNodeStatus(status);
+      const list = await api.getNodes();
+      setNodes(list);
+      setSelectedNode((current) => current || list[0]?.name || '');
     } catch (err) {
       console.error('Failed to fetch node statuses:', err);
     }
@@ -18,8 +19,7 @@ export default function RecoveryPage() {
 
   useEffect(() => {
     fetchNodeStatus();
-    // Poll node status every 5 seconds
-    const interval = setInterval(fetchNodeStatus, 5000);
+    const interval = setInterval(fetchNodeStatus, 2000);
     return () => clearInterval(interval);
   }, []);
 
@@ -46,17 +46,13 @@ export default function RecoveryPage() {
     }
   };
 
-  const nodes = [
-    { name: 'Node1', desc: 'Primary storage slice. Hosts replicated file blocks and coordinates local directories.' },
-    { name: 'Node2', desc: 'Secondary storage slice. Replicates chunks and supports failover file requests.' },
-    { name: 'Node3', desc: 'Tertiary storage slice. Replicates chunks and protects against multi-node downtime.' },
-  ];
+  const badge = { UP: 'badge-active', SUSPECT: 'badge-failed', DOWN: 'badge-failed' };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
       <div>
         <h1 className="header-title">Self-Healing & Node Recovery</h1>
-        <p className="header-subtitle">Manually trigger cluster recovery to synchronize missing chunks and verify replica consistency.</p>
+        <p className="header-subtitle">Nodes that return after a failure are recovered automatically. You can also start a recovery by hand.</p>
       </div>
 
       <div className="grid-cols-2">
@@ -75,9 +71,7 @@ export default function RecoveryPage() {
                 value={selectedNode}
                 onChange={(e) => setSelectedNode(e.target.value)}
               >
-                <option value="Node1">Node1 (Primary Node)</option>
-                <option value="Node2">Node2 (Secondary Node)</option>
-                <option value="Node3">Node3 (Tertiary Node)</option>
+                {nodes.map(node => <option key={node.name} value={node.name}>{node.name}</option>)}
               </select>
             </div>
 
@@ -92,7 +86,7 @@ export default function RecoveryPage() {
               <button 
                 type="submit" 
                 className="btn btn-success" 
-                disabled={recovering}
+                disabled={recovering || !selectedNode}
                 style={{ width: '100%' }}
               >
                 {recovering ? (
@@ -115,20 +109,20 @@ export default function RecoveryPage() {
           </h2>
           <div style={{ fontSize: '14px', lineHeight: '1.6', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <p>
-              When a recovery is triggered, the Coordinator performs the following operations:
+              A recovery, automatic or manual, does the following:
             </p>
             <ol style={{ paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <li>
-                Scans all file metadata records inside the cluster registry.
+                Lists the chunks the node really has on disk.
               </li>
               <li>
-                Checks if the target node is missing any chunks of active files.
+                Applies deletes the node missed and removes orphaned chunks.
               </li>
               <li>
-                If a chunk is missing on the target node but resides on healthy replicas, it copies the chunk across the private cluster network.
+                Copies every missing chunk from an intact replica on another node.
               </li>
               <li>
-                Verifies MD5 checksums post-copy to guarantee data integrity.
+                Verifies the SHA-256 of each copied chunk before it is stored.
               </li>
             </ol>
           </div>
@@ -140,17 +134,22 @@ export default function RecoveryPage() {
         <h2 style={{ fontSize: '18px', marginBottom: '16px' }}>Cluster Topography</h2>
         <div className="nodes-layout">
           {nodes.map(node => {
-            const isAlive = nodeStatus[node.name] !== false; // Default to true if status is undefined
             return (
               <div key={node.name} className="node-card" style={{ borderLeft: selectedNode === node.name ? '3px solid var(--accent-cyan)' : '1px solid var(--border-color)' }}>
                 <div className="node-header">
                   <span className="node-name">{node.name}</span>
-                  <span className={`badge ${isAlive ? 'badge-active' : 'badge-failed'}`}>
-                    {isAlive ? '🟢 ACTIVE' : '🔴 DOWN'}
+                  <span className={`badge ${badge[node.state]}`}>
+                    {node.recovering && node.state !== 'DOWN' ? 'RECOVERING' : node.draining ? 'DRAINING' : node.state}
                   </span>
                 </div>
                 <div className="node-body">
-                  <p style={{ color: 'var(--text-secondary)' }}>{node.desc}</p>
+                  <p style={{ color: 'var(--text-secondary)' }}>
+                    {node.address}<br />
+                    {node.chunks} chunks, {node.missed_heartbeats} missed heartbeats
+                    {node.last_recovery_ms >= 0 && (
+                      <><br />Last recovery: {node.last_recovery_chunks} chunks in {node.last_recovery_ms} ms</>
+                    )}
+                  </p>
                   <button 
                     className="btn btn-secondary" 
                     style={{ width: '100%', padding: '8px 12px', fontSize: '13px', marginTop: '8px' }}
@@ -159,7 +158,7 @@ export default function RecoveryPage() {
                       setResult(null);
                     }}
                   >
-                    Configure
+                    Select
                   </button>
                 </div>
               </div>

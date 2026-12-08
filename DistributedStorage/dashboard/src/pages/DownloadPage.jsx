@@ -4,7 +4,9 @@ import { api } from '../services/api';
 export default function DownloadPage() {
   const [filename, setFilename] = useState('');
   const [downloading, setDownloading] = useState(false);
-  const [content, setContent] = useState(null);
+  const [blob, setBlob] = useState(null);
+  const [savedName, setSavedName] = useState('');
+  const [preview, setPreview] = useState(null); // null: not shown
   const [error, setError] = useState(null);
 
   const handleDownload = async (e) => {
@@ -13,11 +15,21 @@ export default function DownloadPage() {
 
     setDownloading(true);
     setError(null);
-    setContent(null);
+    setBlob(null);
 
     try {
-      const response = await api.downloadFile(filename);
-      setContent(response.content || '');
+      const data = await api.downloadFile(filename);
+      let text = null;
+      if (data.size <= 256 * 1024) {
+        try {
+          text = new TextDecoder('utf-8', { fatal: true }).decode(await data.arrayBuffer());
+        } catch {
+          text = null; // binary
+        }
+      }
+      setPreview(text);
+      setSavedName(filename);
+      setBlob(data);
     } catch (err) {
       setError(err.message || 'Failed to download file. It may not exist in the cluster.');
     } finally {
@@ -26,12 +38,11 @@ export default function DownloadPage() {
   };
 
   const handleSaveToDisk = () => {
-    if (content === null) return;
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    if (blob === null) return;
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', filename);
+    link.setAttribute('download', savedName);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -88,20 +99,22 @@ export default function DownloadPage() {
         </form>
       </div>
 
-      {content !== null && (
+      {blob !== null && (
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
-            <h2 style={{ fontSize: '18px' }}>File Content: {filename}</h2>
+            <h2 style={{ fontSize: '18px' }}>{savedName} ({blob.size} bytes)</h2>
             <button className="btn btn-secondary" onClick={handleSaveToDisk} style={{ padding: '8px 16px', fontSize: '13px' }}>
               💾 Save to Disk
             </button>
           </div>
           
           <div className="code-container" style={{ maxHeight: '400px' }}>
-            {content === '' ? (
-              <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>[File is empty]</span>
+            {blob.size === 0 || preview === null ? (
+              <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>
+                {blob.size === 0 ? '[File is empty]' : '[Binary or large file, no preview]'}
+              </span>
             ) : (
-              content
+              preview
             )}
           </div>
         </div>

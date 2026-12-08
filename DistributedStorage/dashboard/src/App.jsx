@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getToken, setToken } from './services/api';
 import StatsPage from './pages/StatsPage';
 import UploadPage from './pages/UploadPage';
 import DownloadPage from './pages/DownloadPage';
@@ -56,8 +57,14 @@ export default function App() {
         </nav>
 
         <div className="sidebar-footer">
-          <p>Cluster v1.0.0</p>
-          <p style={{ marginTop: '4px', fontSize: '10px' }}>Secure & Self-Healing</p>
+          <input
+            type="password"
+            className="form-input"
+            placeholder="API token (if required)"
+            aria-label="API token"
+            defaultValue={getToken()}
+            onChange={(e) => setToken(e.target.value)}
+          />
         </div>
       </aside>
 

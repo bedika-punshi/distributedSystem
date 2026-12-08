@@ -3,14 +3,16 @@ import { api } from '../services/api';
 
 export default function StatsPage() {
   const [stats, setStats] = useState(null);
+  const [nodes, setNodes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const fetchStats = async (showLoading = false) => {
     if (showLoading) setLoading(true);
     try {
-      const data = await api.getStats();
+      const [data, nodeList] = await Promise.all([api.getStats(), api.getNodes()]);
       setStats(data);
+      setNodes(nodeList);
       setError(null);
     } catch (err) {
       console.error(err);
@@ -61,9 +63,8 @@ export default function StatsPage() {
     );
   }
 
-  const hitRate = stats && (stats.cache_hits + stats.cache_misses) > 0
-    ? ((stats.cache_hits / (stats.cache_hits + stats.cache_misses)) * 100).toFixed(1)
-    : '0.0';
+  const hitRate = stats ? (stats.cache_hit_rate * 100).toFixed(1) : '0.0';
+  const nodesUp = nodes.filter((node) => node.state === 'UP').length;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
@@ -92,9 +93,9 @@ export default function StatsPage() {
           {/* Main metrics row */}
           <div className="grid-cols-4">
             <div className="card">
-              <div className="card-title">Total Storage Used</div>
+              <div className="card-title">Data Stored</div>
               <div className="card-value" style={{ color: 'var(--accent-cyan)' }}>{formatBytes(stats.total_bytes_stored)}</div>
-              <div className="card-desc">Across all active replica nodes</div>
+              <div className="card-desc">Logical size, replicas not counted</div>
             </div>
             <div className="card">
               <div className="card-title">Files Stored</div>
@@ -104,12 +105,12 @@ export default function StatsPage() {
             <div className="card">
               <div className="card-title">Chunks Stored</div>
               <div className="card-value">{stats.chunks_stored}</div>
-              <div className="card-desc">Active chunks replicated</div>
+              <div className="card-desc">Unique chunks, replicas not counted</div>
             </div>
             <div className="card">
               <div className="card-title">Cache Hit Rate</div>
               <div className="card-value" style={{ color: 'var(--accent-success)' }}>{hitRate}%</div>
-              <div className="card-desc">Cache: {stats.cache_hits} hits / {stats.cache_misses} misses</div>
+              <div className="card-desc">{stats.cache_hits} chunk hits / {stats.cache_misses} misses, {formatBytes(stats.cache_bytes)} of {formatBytes(stats.cache_capacity_bytes)}</div>
             </div>
           </div>
 
@@ -159,8 +160,16 @@ export default function StatsPage() {
                   </span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: 'var(--text-secondary)' }}>Heartbeat Status</span>
-                  <span className="badge badge-active">NOMINAL</span>
+                  <span style={{ color: 'var(--text-secondary)' }}>Chunks Recovered</span>
+                  <span style={{ fontFamily: 'var(--mono)', fontWeight: '600' }}>{stats.chunks_recovered}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ color: 'var(--text-secondary)' }}>Corrupted Replicas Found / Repaired</span>
+                  <span style={{ fontFamily: 'var(--mono)', fontWeight: '600' }}>{stats.corruptions_detected} / {stats.corruptions_repaired}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ color: 'var(--text-secondary)' }}>Nodes Answering Heartbeats</span>
+                  <span className={`badge ${nodesUp === nodes.length ? 'badge-active' : 'badge-failed'}`}>{nodesUp} of {nodes.length}</span>
                 </div>
               </div>
             </div>

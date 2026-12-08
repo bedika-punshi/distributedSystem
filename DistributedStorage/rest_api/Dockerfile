@@ -12,4 +12,5 @@ RUN python -m grpc_tools.protoc -I/proto --python_out=. --grpc_python_out=. /pro
 
 EXPOSE 8080
 
-CMD ["python", "app.py"]
+# One process: gRPC channels must not be shared across forks.
+CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "1", "--threads", "16", "--timeout", "0", "app:app"]

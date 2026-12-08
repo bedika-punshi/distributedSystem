@@ -4,24 +4,16 @@ import { api } from '../services/api';
 export default function UploadPage() {
   const [filename, setFilename] = useState('');
   const [content, setContent] = useState('');
+  const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [result, setResult] = useState(null); // { success: boolean, message: string }
   const fileInputRef = useRef(null);
 
   const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    setFilename(file.name);
-    
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      setContent(event.target.result);
-    };
-    reader.onerror = () => {
-      setResult({ success: false, message: 'Failed to read local file contents' });
-    };
-    reader.readAsText(file);
+    const selected = e.target.files[0];
+    if (!selected) return;
+    setFilename(selected.name);
+    setFile(selected);
   };
 
   const handleUpload = async (e) => {
@@ -35,11 +27,12 @@ export default function UploadPage() {
     setResult(null);
 
     try {
-      const response = await api.uploadFile(filename, content);
+      const response = await api.uploadFile(filename, file || content);
       setResult({ success: true, message: response.message || 'File uploaded successfully' });
       // Reset form
       setFilename('');
       setContent('');
+      setFile(null);
       if (fileInputRef.current) fileInputRef.current.value = '';
     } catch (err) {
       setResult({ success: false, message: err.message || 'An error occurred during upload' });
@@ -66,7 +59,7 @@ export default function UploadPage() {
             >
               <div className="upload-icon">📤</div>
               <p style={{ fontWeight: '500' }}>Click to select a local file</p>
-              <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Reads local file contents as text</p>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{file ? `${file.name} (${file.size} bytes)` : 'Any file type, sent unchanged'}</p>
               <input 
                 type="file" 
                 ref={fileInputRef} 
@@ -95,7 +88,8 @@ export default function UploadPage() {
               id="content"
               className="form-input" 
               style={{ minHeight: '180px', resize: 'vertical', fontFamily: 'var(--mono)' }} 
-              placeholder="Paste file content or type here..."
+              placeholder={file ? 'The selected file will be uploaded' : 'Paste file content or type here...'}
+              disabled={file !== null}
               value={content} 
               onChange={(e) => setContent(e.target.value)}
             />
