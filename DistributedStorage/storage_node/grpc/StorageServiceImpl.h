@@ -3,7 +3,7 @@
 
 #include <grpcpp/grpcpp.h>
 
-#include "../grpc/storage.grpc.pb.h"
+#include "storage.grpc.pb.h"
 
 #include "../Coordinator.h"
 #include "../LRUCache.h"

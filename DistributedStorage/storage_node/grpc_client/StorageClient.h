@@ -4,7 +4,7 @@
 #include <memory>
 #include <grpcpp/grpcpp.h>
 
-#include "../grpc/storage.grpc.pb.h"
+#include "storage.grpc.pb.h"
 
 using grpc::Channel;
 using grpc::ClientContext;
