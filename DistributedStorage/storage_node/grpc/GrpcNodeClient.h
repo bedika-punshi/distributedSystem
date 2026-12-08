@@ -36,8 +36,9 @@ private:
 
     const std::string name;
     const NodeClientOptions options;
+    // Two connections, so heartbeats never queue behind chunk transfers.
+    const std::shared_ptr<grpc::Channel> dataChannel;
     std::unique_ptr<storage::NodeService::Stub> data;
-    // Own connection, so heartbeats never queue behind chunk transfers.
     std::unique_ptr<storage::NodeService::Stub> control;
 
     Result call(const char* what, int attempts, const Call& rpc) const;

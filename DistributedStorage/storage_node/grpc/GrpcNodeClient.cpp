@@ -23,8 +23,8 @@ NodeClientOptions NodeClientOptions::fromEnv()
     return o;
 }
 
-static unique_ptr<storage::NodeService::Stub>
-makeStub(const string& address, const string& token)
+static shared_ptr<grpc::Channel>
+makeChannel(const string& address, const string& token)
 {
     grpc::ChannelArguments args;
     args.SetMaxReceiveMessageSize(64 << 20);
@@ -37,15 +37,15 @@ makeStub(const string& address, const string& token)
     args.SetInt(GRPC_ARG_MIN_RECONNECT_BACKOFF_MS, 500);
     args.SetInt(GRPC_ARG_MAX_RECONNECT_BACKOFF_MS, 500);
     args.SetInt(GRPC_ARG_DNS_MIN_TIME_BETWEEN_RESOLUTIONS_MS, 500);
-    return storage::NodeService::NewStub(
-        createAuthenticatedChannel(address, token, args));
+    return createAuthenticatedChannel(address, token, args);
 }
 
 GrpcNodeClient::GrpcNodeClient(string name, const string& address,
                                NodeClientOptions options)
     : name(std::move(name)), options(std::move(options)),
-      data(makeStub(address, this->options.token)),
-      control(makeStub(address, this->options.token))
+      dataChannel(makeChannel(address, this->options.token)),
+      data(storage::NodeService::NewStub(dataChannel)),
+      control(storage::NodeService::NewStub(makeChannel(address, this->options.token)))
 {
 }
 
@@ -80,7 +80,8 @@ NodeClient::Result GrpcNodeClient::call(const char* what, int attempts,
 bool GrpcNodeClient::ping(string& instanceId)
 {
     ClientContext context;
-    context.set_deadline(chrono::system_clock::now() + options.pingTimeout);
+    const auto deadline = chrono::system_clock::now() + options.pingTimeout;
+    context.set_deadline(deadline);
     storage::PingResponse response;
     const Status status = control->Ping(&context, {}, &response);
     if(!status.ok()) return false;
@@ -89,6 +90,13 @@ bool GrpcNodeClient::ping(string& instanceId)
         logError("node at the address of " + name + " says it is " +
                  response.node_name());
         return false;
+    }
+    // The data connection may still be backing off after the node's failure.
+    // Reporting the node as alive now would make its recovery fail at once.
+    if(dataChannel->GetState(true) != GRPC_CHANNEL_READY)
+    {
+        grpc::experimental::ChannelResetConnectionBackoff(dataChannel.get());
+        if(!dataChannel->WaitForConnected(deadline)) return false;
     }
     instanceId = response.instance_id();
     return true;

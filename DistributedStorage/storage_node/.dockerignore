@@ -1,5 +1,3 @@
 build*
-Node*
+Node[0-9]*
 *.db*
-grpc_server
-grpc_client_app

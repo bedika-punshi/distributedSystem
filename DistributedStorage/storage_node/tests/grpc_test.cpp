@@ -66,7 +66,8 @@ struct GrpcTest : testing::Test
         config.maxFileSize = 40 << 20;
         config.cacheBytes = 0;
         config.heartbeatInterval = chrono::milliseconds(100);
-        config.maintenanceInterval = chrono::milliseconds(200);
+        // Too long to help: recovery must succeed at the first attempt.
+        config.maintenanceInterval = chrono::minutes(10);
         config.scrubInterval = chrono::milliseconds(0);
         for(int i = 1; i <= 3; ++i)
         {
