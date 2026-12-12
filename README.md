@@ -37,8 +37,12 @@ flowchart LR
 | Chunk cache | `storage_node/LRUCache.cpp` |
 | On-disk chunk store of a node | `storage_node/StorageNode.cpp` |
 | TLS and tokens | `storage_node/Security.cpp` |
+| Environment settings | `storage_node/Config.cpp` |
 | gRPC services and node client | `storage_node/grpc/`, `storage_node/proto/` |
+| Executables: coordinator, node, CLI, load generator | `storage_node/grpc_server.cpp`, `node_server.cpp`, `grpc_client_main.cpp`, `bench_client.cpp` |
 | REST gateway, dashboard | `rest_api/`, `dashboard/` |
+| Unit tests, integration test | `storage_node/tests/`, `tests/` |
+| Setup, test and benchmark scripts | `scripts/` |
 
 **Write.** The file is cut into chunks (4 MiB by default). A chunk's ID is derived
 from the file name, its position and its SHA-256, so repeating an upload is
@@ -63,7 +67,8 @@ docker compose up -d --build
 ```
 
 Dashboard: <http://localhost:3000>. REST API: <http://localhost:8080>. All ports are
-bound to 127.0.0.1.
+bound to 127.0.0.1. The dashboard has pages for upload, download, file metadata,
+node recovery and cluster statistics.
 
 ```sh
 curl -T big.iso localhost:8080/files/big.iso          # upload, any size up to the limit
@@ -76,6 +81,13 @@ curl -X POST localhost:8080/cluster/scrub             # verify all replicas now
 docker compose exec grpc_server ./grpc_client_app     # interactive gRPC client
 ```
 
+If `REST_AUTH_TOKEN` is set, add `-H "Authorization: Bearer $REST_AUTH_TOKEN"` to
+every request; the dashboard has a field for the token.
+
+The gRPC client reads commands from standard input: `PUT`, `GET`, `PUTFILE`,
+`GETFILE`, `DELETE`, `META`, `NODES`, `STATS`, `RECOVER`, `ADDNODE`, `REMOVENODE`,
+`SCRUB` and `EXIT`. It prints them all on start.
+
 Watch a failure: `docker compose kill node2`, use the cluster, then
 `docker compose start node2` and look at `docker compose logs -f grpc_server`.
 
@@ -87,6 +99,47 @@ curl localhost:8080/cluster/nodes -H 'Content-Type: application/json' \
      -d '{"name": "Node4", "address": "node4:50061"}'
 curl -X DELETE localhost:8080/cluster/nodes/Node1     # drain and remove one
 ```
+
+### Building without Docker
+
+The C++ code needs CMake, a C++17 compiler, gRPC and Protobuf (with `protoc` and
+the gRPC plugin), OpenSSL and SQLite; GoogleTest is optional and builds the tests.
+On Ubuntu 24.04 the package list is in `storage_node/Dockerfile`.
+
+```sh
+cd DistributedStorage/storage_node
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+```
+
+This builds `grpc_server` (coordinator), `node_server`, `grpc_client_app` and
+`bench_client`. Without `NODES`, the coordinator expects three nodes on
+`localhost:50061` to `50063`.
+
+## REST API
+
+The gateway translates HTTP to the coordinator's gRPC API. Errors are JSON
+`{"success": false, "message": ...}` with a matching status: 400 invalid name,
+404 not found, 409 precondition failed, 413 too large, 503 too few nodes, 504
+timeout.
+
+| Method and path | What it does |
+|---|---|
+| `PUT /files/<name>` | Streams the body into the cluster. `Content-Length` is required (411 without it) |
+| `GET /files/<name>` | Streams the file back, with `Content-Length` and `X-Content-SHA256` |
+| `POST /upload` | Small text file as JSON: `{"filename": ..., "content": ...}` |
+| `GET /download/<name>` | Small text file as JSON; 415 if it is not UTF-8 |
+| `GET /metadata/<name>` | Size, SHA-256, timestamp, and every chunk with its checksum and nodes |
+| `DELETE /delete/<name>` | Deletes a file |
+| `GET /stats` | Files, bytes, cache hit rate, failures, recoveries, corruptions repaired and more |
+| `GET /cluster/nodes` | Every node: address, UP/SUSPECT/DOWN, missed heartbeats, last seen, recovering, draining |
+| `GET /nodes` | Short form: node name to `true` unless DOWN |
+| `POST /cluster/nodes` | Adds a node: `{"name": ..., "address": "host:port"}` |
+| `DELETE /cluster/nodes/<node>` | Moves a node's chunks away, then removes it |
+| `POST /recover/<node>` | Runs recovery for a node now |
+| `POST /cluster/scrub` | Verifies all replicas now and returns a report |
+| `POST /cluster/reset` | **Deletes every file** and all chunks on reachable nodes |
+| `GET /healthz` | Liveness check, needs no token |
 
 ## Configuration
 
